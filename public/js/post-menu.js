@@ -176,7 +176,7 @@ function buildPostMenu(ctx) {
       if (ctx.hasSpoiledFiles) menu.appendChild(createMenuButton('Unspoil Files', 'unspoil', true));
     }
     menu.appendChild(createMenuButton('Delete Post and Media', 'delete-media', true));
-    menu.appendChild(createMenuButton('Trash Post', 'trash', true));
+    menu.appendChild(createMenuButton('Quarantine Post', 'quarantine', true));
     if (ctx.hasFiles) menu.appendChild(createMenuButton('Unlink Files', 'unlink', true));
     if (window.modShowIp && !ctx.isTor) menu.appendChild(createMenuButton('Delete by IP/bypass', 'ip-delete', true));
     if (!ctx.isTor) menu.appendChild(createMenuButton('Ban', 'ban', true));
@@ -606,9 +606,10 @@ async function handleModAction(action, dropdown) {
         await runContentAction(ctx, 'delete');
         removePostFromDom(ctx);
         break;
+      case 'quarantine':
       case 'trash':
-        if (!confirm('Trash this post?')) return;
-        await runContentAction(ctx, 'trash');
+        if (!confirm('Quarantine this post?')) return;
+        await runContentAction(ctx, 'quarantine');
         removePostFromDom(ctx);
         break;
       case 'unlink':

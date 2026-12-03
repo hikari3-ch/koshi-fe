@@ -37,6 +37,8 @@
 <tr><th><label for="bs-bumpage">Maximum bump age</label></th><td><input id="bs-bumpage" name="maxBumpAgeDays" type="number" min="0" value="<%= board.maxBumpAgeDays || 0 %>"> <span class="mod-unit">days</span></td></tr>
 <tr><th><label for="bs-threads">Thread limit (total)</label></th><td><input id="bs-threads" name="maxThreadCount" type="number" min="0" value="<%= board.maxThreadCount || 0 %>"> <span class="mod-unit">threads</span></td></tr>
 <tr><th><label for="bs-hourly">Thread limit (hourly)</label></th><td><input id="bs-hourly" name="hourlyThreadLimit" type="number" min="0" value="<%= board.hourlyThreadLimit || 0 %>"> <span class="mod-unit">threads</span></td></tr>
+<tr><th><label for="bs-max-thread-posts">Thread post limit (auto-lock)</label></th><td><input id="bs-max-thread-posts" name="maxThreadPosts" type="number" min="0" value="<%= board.maxThreadPosts || 0 %>"> <span class="mod-unit">posts total per thread (0 = unlimited)</span></td></tr>
+<tr><th><label for="bs-max-thread-files">Thread file limit (auto-lock)</label></th><td><input id="bs-max-thread-files" name="maxThreadFiles" type="number" min="0" value="<%= board.maxThreadFiles || 0 %>"> <span class="mod-unit">posts with files per thread (multi-file posts count as 1; 0 = unlimited)</span></td></tr>
 <tr><th>Options</th><td class="mod-checks">
 <label><input type="checkbox" name="archivePrunedThreads" value="1" <%= s.includes('archivePrunedThreads') ? 'checked' : '' %>> Archive threads bumped off the index</label>
 <label><input type="checkbox" name="textBoard" value="1" <%= s.includes('textBoard') ? 'checked' : '' %>> Textboard</label>
@@ -163,5 +165,13 @@
 </table>
 <% } else { %>
 <p class="mod-hint">No filters yet.</p>
+<% } %>
+</fieldset>
+
+<fieldset>
+<legend>Quarantine &amp; Board Management</legend>
+<p><a href="/mod/quarantine/<%= board.boardUri %>">Open Quarantine (<%= stats?.trashCount || 0 %> quarantined)</a></p>
+<% if (isAdmin) { %>
+<p><button type="button" class="board-delete" data-board="<%= board.boardUri %>" data-name="<%= board.boardName || board.boardUri %>">Delete board</button></p>
 <% } %>
 </fieldset>

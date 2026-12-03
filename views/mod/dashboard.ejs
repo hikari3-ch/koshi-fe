@@ -9,7 +9,7 @@
 <ul class="mod-stats">
 <li><a href="/mod/reports"><strong><%= openReports %></strong> open reports</a></li>
 <li><a href="/mod/bans/appeals"><strong><%= appealedBans %></strong> ban appeals</a></li>
-<li><% if (boards.length) { %><a href="/mod/trash/<%= boards[0].boardUri %>"><strong><%= trashCount %></strong> trashed posts</a><% } else { %><strong><%= trashCount %></strong> trashed posts<% } %></li>
+<li><% if (boards.length) { %><a href="/mod/quarantine/<%= boards[0].boardUri %>"><strong><%= trashCount %></strong> quarantined posts</a><% } else { %><strong><%= trashCount %></strong> quarantined posts<% } %></li>
 </ul>
 <% if (isAdmin) { %>
 <p class="mod-emergency">Emergency mode is <strong><%= emergencyMode ? 'on' : 'off' %></strong> <button type="button" id="emergency-toggle">Turn <%= emergencyMode ? 'off' : 'on' %></button></p>
@@ -24,7 +24,7 @@
 <tr>
 <td><a href="/<%= b.boardUri %>/">/<%= b.boardUri %>/</a></td>
 <td><%= b.boardName || '' %></td>
-<td class="mod-links"><a href="/mod/board/<%= b.boardUri %>">Moderate</a> / <a href="/mod/board/<%= b.boardUri %>/settings">Settings</a> / <a href="/mod/trash/<%= b.boardUri %>">Trash</a><% if (isAdmin) { %> / <a href="#" class="board-delete" data-board="<%= b.boardUri %>" data-name="<%= b.boardName || b.boardUri %>">Delete</a><% } %></td>
+<td class="mod-links"><a href="/mod/board/<%= b.boardUri %>">Moderate</a> / <a href="/mod/board/<%= b.boardUri %>/settings">Settings</a></td>
 </tr>
 <% }) %>
 </table>

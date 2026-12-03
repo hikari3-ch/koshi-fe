@@ -169,7 +169,7 @@ document.getElementById('mod-trash-selected')?.addEventListener('click', async (
   const selections = selectedKeys();
   if (!selections.length) return alert('Select posts');
   try {
-    await modPost('/mod/api/content', { action: 'trash', selections });
+    await modPost('/mod/api/content', { action: 'quarantine', selections });
     location.reload();
   } catch (err) {
     alert(err.message);
@@ -334,7 +334,7 @@ document.getElementById('restore-selected')?.addEventListener('click', async () 
   const selections = selectedKeys();
   if (!selections.length) return alert('Select items');
   try {
-    await modPost('/mod/api/trash/restore', { selections });
+    await modPost('/mod/api/quarantine/restore', { selections });
     location.reload();
   } catch (err) {
     alert(err.message);

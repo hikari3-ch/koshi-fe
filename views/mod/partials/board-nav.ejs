@@ -3,7 +3,7 @@
 <p>
 <a href="/mod">Dashboard</a> /
 <a href="/<%= boardUri %>/"><%= board.preferredLanguage || 'en-us' %> - <%= board.boardName %> (Index)</a> /
-<a href="/mod/trash/<%= boardUri %>">Trash Bin (<%= stats.trashCount %>)</a>
+<a href="/mod/quarantine/<%= boardUri %>">Quarantine (<%= stats.trashCount %>)</a>
 </p>
 <p>
 <a href="/mod/bans?board=<%= boardUri %>">Bans</a> /

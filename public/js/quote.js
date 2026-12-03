@@ -80,6 +80,10 @@ const tooltips = {
     const timeInfo = own('.time-info');
     const dateText = timeInfo?.textContent?.trim();
     const contentEl = post.querySelector(':scope > .reply-content, :scope > .thread-content') || own('.reply-content, .thread-content');
+    const contentClone = contentEl?.cloneNode(true);
+    contentClone?.querySelectorAll('.ban-message, .warning-message').forEach((el) => {
+      if (!el.closest('.post-inline')) el.remove();
+    });
     const nameEl = own('.name')?.cloneNode(true);
     nameEl?.querySelectorAll('.capcode-label').forEach((el) => el.remove());
 
@@ -96,7 +100,7 @@ const tooltips = {
           : own('.mod-name')
             ? 'Global volunteer'
             : null),
-      message: this.trimPreviewMessage(contentEl?.innerHTML),
+      message: this.trimPreviewMessage(contentClone?.innerHTML),
       files: ownAll('.file-info')
         .map((fileInfo) => {
           const fileLink = fileInfo.querySelector('.file-link');

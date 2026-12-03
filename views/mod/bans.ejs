@@ -17,7 +17,7 @@
 </form>
 <% } %>
 <fieldset>
-<legend>Active Bans</legend>
+<legend>Bans</legend>
 <% if (bans.length) { %>
 <table class="mod-table mod-bans">
 <tr><th>Target</th><th>Reason</th><th>Board</th><th>Set by</th><th>Expires</th><th>Seen</th><th></th></tr>
@@ -33,7 +33,7 @@
 <td><%= b.appliedBy || '' %></td>
 <td class="mod-nowrap"><%= b.expiration ? new Date(b.expiration).toLocaleString() : 'never' %><% if (b.expired) { %> <span class="mod-unit">(expired)</span><% } %></td>
 <td class="mod-nowrap"><span class="mod-ban-seen <%= b.seen ? 'mod-ban-seen-yes' : 'mod-ban-seen-no' %>"><%= b.seen ? 'Yes' : 'No' %></span></td>
-<td class="mod-cell-action"><button type="button" class="lift-ban" data-id="<%= b._id %>">Lift</button></td>
+<td class="mod-cell-action"><% if (!b.expired) { %><button type="button" class="lift-ban" data-id="<%= b._id %>">Lift</button><% } else { %><span class="mod-unit">Lifted</span><% } %></td>
 </tr>
 <% }) %>
 </table>
