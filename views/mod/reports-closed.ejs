@@ -6,11 +6,12 @@
 <% reports.forEach(r => { %>
 <tr>
 <td>/<%= r.boardUri %>/</td>
-<td><%= r.threadId %></td>
-<td><%= r.postId || 'op' %></td>
+<td><a class="quoteLink" href="/mod/thread/<%= r.boardUri %>/<%= r.threadId %>"><%= r.threadId %></a></td>
+<td><a class="quoteLink" href="/mod/thread/<%= r.boardUri %>/<%= r.threadId %>#<%= r.postId || r.threadId %>"><%= r.postId || 'op' %></a></td>
 <td><%= r.reason %></td>
 <td><%= new Date(r.closing).toLocaleString() %></td>
 <td><%= r.closedBy %></td>
 </tr>
 <% }) %>
 </table>
+<script src="/js/quote.js?v=<%= locals.assetVersion ? locals.assetVersion('js/quote.js') : '1' %>"></script>

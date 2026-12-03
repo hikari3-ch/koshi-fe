@@ -8,8 +8,8 @@
 <tr class="<%= r.isTor ? 'mod-tor-row' : '' %>">
 <td><input type="checkbox" name="reportIds" value="<%= r._ids.join(',') %>" data-ids="<%= r._ids.join(',') %>" class="report-select" data-key="<%= r.boardUri %>-<%= r.threadId %><%= r.postId ? '-' + r.postId : '' %>"<% if (r.isTor) { %> data-tor="1"<% } %>></td>
 <td>/<%= r.boardUri %>/<% if (r.isTor) { %> <span class="tor-badge" title="<%= r.torKind === 'onion' ? 'Tor Onion Service' : 'Tor Exit Node' %>">TOR</span><% } %></td>
-<td><a href="/mod/thread/<%= r.boardUri %>/<%= r.threadId %>"><%= r.threadId %></a></td>
-<td><%= r.postId || 'op' %></td>
+<td><a class="quoteLink" href="/mod/thread/<%= r.boardUri %>/<%= r.threadId %>"><%= r.threadId %></a></td>
+<td><a class="quoteLink" href="/mod/thread/<%= r.boardUri %>/<%= r.threadId %>#<%= r.postId || r.threadId %>"><%= r.postId || 'op' %></a></td>
 <td><%= r.reasons.join('; ') %></td>
 <td><%= r.total %></td>
 </tr>
@@ -23,3 +23,4 @@
 <button type="submit">Close</button>
 </p>
 </form>
+<script src="/js/quote.js?v=<%= locals.assetVersion ? locals.assetVersion('js/quote.js') : '1' %>"></script>

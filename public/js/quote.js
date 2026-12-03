@@ -41,7 +41,16 @@ const tooltips = {
   },
 
   parseQuoteUrl(url) {
-    let match = url.match(/\/([^/]+)\/(?:archive\/)?thread\/(\d+)(?:\/replies)?#(\d+)/);
+    let match = url.match(/\/mod\/thread\/([^/]+)\/(\d+)(?:#(\d+))?/);
+    if (match) {
+      return {
+        boardUri: match[1],
+        threadId: match[2],
+        postId: match[3] || match[2],
+        archive: false
+      };
+    }
+    match = url.match(/\/([^/]+)\/(?:archive\/)?thread\/(\d+)(?:\/replies)?#(\d+)/);
     if (!match) match = url.match(/\/([^/]+)\/res\/(\d+)\.html#(\d+)/);
     if (!match) return null;
     return {
