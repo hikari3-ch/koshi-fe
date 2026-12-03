@@ -287,7 +287,9 @@ const threadAutoRefresh = {
           String(data.threadId ?? data.thread?.threadId ?? this.threadId),
           ...posts.map((post) => String(post.postId))
         ]);
-        this.applyDeletedPosts(liveIds);
+        const isViewingTab = !document.hidden && (typeof document.hasFocus !== 'function' || document.hasFocus());
+        const wasAtBottom = isViewportAtBottom();
+        const deletedCount = this.applyDeletedPosts(liveIds);
 
         const threadReplies = getRepliesContainer();
         const newPosts = posts.filter((post) => {
@@ -295,10 +297,25 @@ const threadAutoRefresh = {
           return id > lastReplyId && !hasReplyInDom(threadReplies, id);
         });
 
-        return this.appendPosts(newPosts).then(({ insertedCount, insertedOthers }) => {
-          if (insertedOthers && !manual) this.playNewPostSound();
-          if (!this.pendingRefresh) this.scheduleNextTimer(insertedCount > 0);
-        });
+        return this.appendPosts(newPosts, nextReplyNumber(), { deferTitleUpdate: true }).then(
+          ({ insertedCount, insertedOthers, insertedOwn, unreadDelta }) => {
+            if (insertedOwn) {
+              unreadCount = 0;
+              updateTitle();
+            } else if (!isViewingTab || !wasAtBottom) {
+              const netDelta = unreadDelta - deletedCount;
+              if (netDelta !== 0) {
+                unreadCount += netDelta;
+                updateTitle();
+              }
+            } else if (deletedCount > 0 && unreadCount !== 0) {
+              unreadCount -= deletedCount;
+              updateTitle();
+            }
+            if (insertedOthers && !manual) this.playNewPostSound();
+            if (!this.pendingRefresh) this.scheduleNextTimer(insertedCount > 0);
+          }
+        );
       })
       .catch((err) => {
         console.error('Thread refresh error:', err);
@@ -395,14 +412,15 @@ const threadAutoRefresh = {
     return chunkResults.flat();
   },
 
-  async appendPosts(newPosts, startReplyNumber = nextReplyNumber()) {
+  async appendPosts(newPosts, startReplyNumber = nextReplyNumber(), options = {}) {
     const threadReplies = getRepliesContainer();
     if (!threadReplies || !Array.isArray(newPosts) || !newPosts.length) {
-      return { insertedCount: 0, insertedOthers: false, insertedOwn: false };
+      return { insertedCount: 0, insertedOthers: false, insertedOwn: false, unreadDelta: 0 };
     }
 
     const rendered = await this.fetchReplyCells(newPosts, startReplyNumber);
-    const wasAtBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 100;
+    const isViewingTab = !document.hidden && (typeof document.hasFocus !== 'function' || document.hasFocus());
+    const wasAtBottom = isViewportAtBottom();
 
     const insertedElements = [];
     let outOfOrder = false;
@@ -441,7 +459,7 @@ const threadAutoRefresh = {
       if (window.stylePanel?.applyFilters) window.stylePanel.applyFilters();
       if (window.stylePanel?.annotatePosts) window.stylePanel.annotatePosts();
 
-      if (!wasAtBottom && unreadDelta > 0) {
+      if (!options.deferTitleUpdate && (!isViewingTab || !wasAtBottom) && unreadDelta > 0) {
         unreadCount += unreadDelta;
         updateTitle();
       }
@@ -450,7 +468,7 @@ const threadAutoRefresh = {
       }
     }
 
-    return { insertedCount: insertedElements.length, insertedOthers, insertedOwn };
+    return { insertedCount: insertedElements.length, insertedOthers, insertedOwn, unreadDelta };
   },
 
   appendPost(post, replyNumber) {
@@ -484,12 +502,56 @@ function generateRandomPassword() {
   return Math.random().toString(36).substring(2, 10);
 }
 
-function updateTitle() {
-  document.title = unreadCount > 0 ? `(${unreadCount}) ${originalTitle}` : originalTitle;
+let faviconState = null;
+
+function getFaviconElement() {
+  return document.getElementById('site-favicon') || document.querySelector('link[rel~="icon"]');
 }
 
+function updateFavicon(useSecondary) {
+  const link = getFaviconElement();
+  if (!link) return;
+  const secondaryHref = link.dataset?.secondaryHref || window.siteThemeConfig?.secondaryFavicon || '';
+  if (!secondaryHref) return;
+  if (!link.dataset.defaultHref) {
+    link.dataset.defaultHref = link.getAttribute('href') || '';
+  }
+  const nextHref = useSecondary ? secondaryHref : link.dataset.defaultHref;
+  if (!nextHref || faviconState === useSecondary) return;
+  faviconState = useSecondary;
+  link.setAttribute('href', nextHref);
+}
+
+function isViewportAtBottom() {
+  const docEl = document.documentElement || {};
+  const scrollHeight = Number(docEl.scrollHeight) || 0;
+  return (Number(window.innerHeight) || 0) + (Number(window.scrollY) || 0) >= scrollHeight - 100;
+}
+
+function arePostsViewed() {
+  if (isViewportAtBottom()) return true;
+  const replies = document.querySelectorAll('.reply[data-post-id]');
+  const last = replies[replies.length - 1];
+  if (!last || typeof last.getBoundingClientRect !== 'function') return false;
+  const rect = last.getBoundingClientRect();
+  return rect.height > 0 && rect.bottom <= (Number(window.innerHeight) || 0) + 20;
+}
+
+function updateTitle() {
+  document.title = unreadCount !== 0 ? `(${unreadCount}) ${originalTitle}` : originalTitle;
+  updateFavicon(unreadCount !== 0);
+}
+
+function clearUnreadIfViewed() {
+  if (unreadCount === 0 || document.hidden) return;
+  if (unreadCount < 0 || arePostsViewed()) {
+    unreadCount = 0;
+    updateTitle();
+  }
+}
 
 document.addEventListener('DOMContentLoaded', () => {
+  if (unreadCount === 0) originalTitle = document.title;
   threadAutoRefresh.init();
 });
 
@@ -682,13 +744,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-window.addEventListener('scroll', () => {
-  const isAtBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 100;
-  if (isAtBottom) {
-    unreadCount = 0;
-    updateTitle();
-  }
-});
+window.addEventListener('scroll', clearUnreadIfViewed);
+window.addEventListener('focus', clearUnreadIfViewed);
+document.addEventListener('visibilitychange', clearUnreadIfViewed);
 
 document.addEventListener('DOMContentLoaded', function () {
   const quoteButton = document.createElement('button');

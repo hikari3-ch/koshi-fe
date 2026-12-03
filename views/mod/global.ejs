@@ -94,6 +94,15 @@ Require a captcha before posting (all boards)</label>
 </td></tr>
 </table>
 </form>
+<form id="secondary-favicon-form">
+<table class="mod-settings">
+<tr><th><label for="secondary-favicon-input">Secondary Favicon</label></th><td>
+<input id="secondary-favicon-input" name="secondaryFavicon" value="<%= locals.secondaryFavicon || '' %>" placeholder="/img/favicon-unread.ico">
+<button type="submit">Save</button>
+<p class="mod-hint">Shown on thread tabs whenever unread or deleted post counts appear in the tab title (leave blank to disable).</p>
+</td></tr>
+</table>
+</form>
 </fieldset>
 
 <% const mailCfg = locals.mail || {}; %>

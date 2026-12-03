@@ -998,3 +998,14 @@ document.querySelectorAll('.tor-copy-btn').forEach((btn) => {
     navigator.clipboard.writeText(target.textContent || '');
   });
 });
+
+document.getElementById('secondary-favicon-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  try {
+    await modPost('/mod/api/global/secondary-favicon', { secondaryFavicon: fd.get('secondaryFavicon') || '' });
+    await alert('Secondary favicon saved.');
+  } catch (err) {
+    alert(err.message);
+  }
+});
