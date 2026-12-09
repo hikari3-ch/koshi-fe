@@ -1249,15 +1249,22 @@ mark.search-hit {
   max-width: 750px;
 }
 
+.box-layout > table {
+  table-layout: fixed;
+  width: 100%;
+}
+
 .box-layout .left-col {
+  box-sizing: border-box;
   padding-right: 10px;
   vertical-align: top;
-  width: 365px;
+  width: 50%;
 }
 
 .box-layout .right-col {
+  box-sizing: border-box;
   vertical-align: top;
-  width: 365px;
+  width: 50%;
 }
 
 .box-outer {
@@ -2161,16 +2168,20 @@ a.sage-name-link:hover {
   color: #2a7a80;
   display: block;
   font-weight: bold;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .featured-teaser {
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   color: #222;
   display: -webkit-box;
   font-size: 12px;
   line-height: 1.25;
+  line-clamp: 2;
   overflow: hidden;
 }
 
