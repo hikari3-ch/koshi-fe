@@ -46,12 +46,14 @@
 <% } %>
 <table id="postformTable<%= sfx %>" class="postform-table">
     <tbody>
+        <% if (!locals.forceAnonymity || locals.modUser) { %>
         <tr>
             <td class="post-block"><label for="name<%= sfx %>">Name</label></td>
             <td class="postform-input-cell">
                 <input type="text" id="name<%= sfx %>" name="name" class="input-text" placeholder="<%= anonymousName %>" />
             </td>
         </tr>
+        <% } %>
         <% const formFlagMode = locals.flagModeFor ? locals.flagModeFor(locals.board) : 'off'; %>
         <% const formFlags = formFlagMode === 'custom' || formFlagMode === 'both' ? (locals.customFlagsFor ? locals.customFlagsFor(boardUri) : []) : []; %>
         <% if (formFlagMode === 'custom' || formFlagMode === 'both') { %>

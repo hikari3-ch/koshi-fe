@@ -135,3 +135,35 @@ Require a captcha before posting (all boards)</label>
   <button type="submit">Send test</button>
 </form>
 </fieldset>
+
+<% const dwCfg = locals.discordWebhooks || {}; %>
+<fieldset>
+<legend>Discord Webhooks</legend>
+<p class="mod-hint">Disabled by default. Configure separate Discord webhook URLs for new posts, new reports, and moderator actions.</p>
+<form id="discord-webhooks-form">
+<table class="mod-settings">
+<tr><th>Master switch</th><td class="mod-checks">
+<label><input type="checkbox" name="enabled" value="true"<%= dwCfg.enabled ? ' checked' : '' %> /> Enable Discord webhooks</label>
+</td></tr>
+<tr><th>New posts</th><td>
+<label><input type="checkbox" name="postsEnabled" value="true"<%= dwCfg.postsEnabled ? ' checked' : '' %> /> Enabled</label><br>
+<input id="dw-posts-url" name="postsUrl" type="password" autocomplete="new-password" placeholder="<%= dwCfg.hasPostsUrl ? '(saved; leave blank to keep)' : 'https://discord.com/api/webhooks/...' %>" class="mod-wide">
+<% if (dwCfg.hasPostsUrl) { %><label><input type="checkbox" name="clearPostsUrl" value="true"> Clear</label> <% } %>
+<button type="button" class="discord-webhook-test" data-channel="posts">Send test</button>
+</td></tr>
+<tr><th>New reports</th><td>
+<label><input type="checkbox" name="reportsEnabled" value="true"<%= dwCfg.reportsEnabled ? ' checked' : '' %> /> Enabled</label><br>
+<input id="dw-reports-url" name="reportsUrl" type="password" autocomplete="new-password" placeholder="<%= dwCfg.hasReportsUrl ? '(saved; leave blank to keep)' : 'https://discord.com/api/webhooks/...' %>" class="mod-wide">
+<% if (dwCfg.hasReportsUrl) { %><label><input type="checkbox" name="clearReportsUrl" value="true"> Clear</label> <% } %>
+<button type="button" class="discord-webhook-test" data-channel="reports">Send test</button>
+</td></tr>
+<tr><th>Moderator actions</th><td>
+<label><input type="checkbox" name="modActionsEnabled" value="true"<%= dwCfg.modActionsEnabled ? ' checked' : '' %> /> Enabled</label><br>
+<input id="dw-mod-url" name="modActionsUrl" type="password" autocomplete="new-password" placeholder="<%= dwCfg.hasModActionsUrl ? '(saved; leave blank to keep)' : 'https://discord.com/api/webhooks/...' %>" class="mod-wide">
+<% if (dwCfg.hasModActionsUrl) { %><label><input type="checkbox" name="clearModActionsUrl" value="true"> Clear</label> <% } %>
+<button type="button" class="discord-webhook-test" data-channel="modActions">Send test</button>
+</td></tr>
+</table>
+<div class="mod-actions"><button type="submit">Save Discord webhooks</button></div>
+</form>
+</fieldset>

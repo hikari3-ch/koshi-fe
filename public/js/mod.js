@@ -688,6 +688,41 @@ document.getElementById('public-bans-global-form')?.addEventListener('submit', a
   }
 });
 
+document.getElementById('discord-webhooks-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  try {
+    await modPost('/mod/api/global/discord-webhooks', {
+      enabled: fd.get('enabled') === 'true',
+      postsEnabled: fd.get('postsEnabled') === 'true',
+      postsUrl: fd.get('postsUrl') || '',
+      clearPostsUrl: fd.get('clearPostsUrl') === 'true',
+      reportsEnabled: fd.get('reportsEnabled') === 'true',
+      reportsUrl: fd.get('reportsUrl') || '',
+      clearReportsUrl: fd.get('clearReportsUrl') === 'true',
+      modActionsEnabled: fd.get('modActionsEnabled') === 'true',
+      modActionsUrl: fd.get('modActionsUrl') || '',
+      clearModActionsUrl: fd.get('clearModActionsUrl') === 'true'
+    });
+    await alert('Saved.');
+    location.reload();
+  } catch (err) {
+    alert(err.message);
+  }
+});
+
+document.querySelectorAll('.discord-webhook-test').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    const channel = btn.dataset.channel || '';
+    try {
+      const res = await modPost('/mod/api/global/discord-webhooks/test', { channel });
+      alert(res.message || 'Test webhook sent.');
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+});
+
 document.getElementById('site-announcement-form')?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const fd = new FormData(e.target);
