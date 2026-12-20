@@ -3,6 +3,7 @@ var id = thread.threadId;
 var href = '/' + boardUri + '/' + (locals.isArchive ? 'archive/' : '') + 'thread/' + id;
 var msg = thread.markdown;
 if (locals.isArchive) msg = msg.replace(/href=["']\/([\w-]+)\/thread\/(\d+)(?:#(\d+))?["']/gi, function(_, b, t, p) { return 'href="/' + b + '/archive/thread/' + t + (p ? '#' + p : '') + '"'; });
+if (locals.deferAutoplay) msg = String(msg || '').replace(/(<(?:audio|video)\b[^>]*?)\s+autoplay(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?/gi, '$1 data-deferred-autoplay="1"');
 var omitted = thread.omittedReplies ?? thread.totalReplies - 5;
 var role = thread.signedRole;
 var threadHref = modView ? '/mod/thread/' + boardUri + '/' + id : href;

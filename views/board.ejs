@@ -30,11 +30,11 @@
   <div class="threads">
     <% threads.forEach((thread, index) => { %>
     <div class="thread" id="<%= thread.threadId %>">
-      <%- include('cells/op', { thread, boardUri, threadIndex: index, totalThreads: threads.length, threads, modView, showIp, globalStaff }) %>
+      <%- include('cells/op', { thread, boardUri, threadIndex: index, totalThreads: threads.length, threads, modView, showIp, globalStaff, deferAutoplay: true }) %>
       <div class="replies">
         <% const totalReplies = thread.postCount || thread.replies.length; const lastFiveReplies = thread.replies.slice(-5); const startingReplyNumber = totalReplies - lastFiveReplies.length + 1; %>
         <% lastFiveReplies.forEach((reply, index) => { %>
-        <%- include('cells/reply', { reply, thread, boardUri, replyNumber: startingReplyNumber + index, modView, showIp, globalStaff }) %>
+        <%- include('cells/reply', { reply, thread, boardUri, replyNumber: startingReplyNumber + index, modView, showIp, globalStaff, deferAutoplay: true }) %>
         <% }) %>
       </div>
     </div>

@@ -156,7 +156,19 @@
   }
 
 
+  function stopMedia(root) {
+    if (!root || typeof root.querySelectorAll !== 'function') return;
+    root.querySelectorAll('audio, video').forEach((el) => {
+      try {
+        el.autoplay = false;
+        el.removeAttribute('autoplay');
+        if (typeof el.pause === 'function') el.pause();
+      } catch {}
+    });
+  }
+
   function close(box) {
+    stopMedia(box);
     box.remove();
   }
 
@@ -191,6 +203,7 @@
         });
         if (!res.ok) throw new Error('Post could not be rendered');
         box.innerHTML = await res.text();
+        stopMedia(box);
         decorate(box);
         window.tooltips?.refreshQuotes?.(box);
         if (typeof window.initializeThumbnails === 'function') window.initializeThumbnails();

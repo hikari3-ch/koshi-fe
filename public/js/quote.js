@@ -93,6 +93,9 @@ const tooltips = {
     contentClone?.querySelectorAll('.ban-message, .warning-message').forEach((el) => {
       if (!el.closest('.post-inline')) el.remove();
     });
+    contentClone?.querySelectorAll('audio, video').forEach((el) => {
+      el.removeAttribute('autoplay');
+    });
     const nameEl = own('.name')?.cloneNode(true);
     nameEl?.querySelectorAll('.capcode-label').forEach((el) => el.remove());
 
@@ -186,9 +189,21 @@ const tooltips = {
     }
   },
 
+  disableAutoplayMedia(root) {
+    if (!root || typeof root.querySelectorAll !== 'function') return;
+    root.querySelectorAll('audio, video').forEach((el) => {
+      try {
+        el.autoplay = false;
+        el.removeAttribute('autoplay');
+        if (typeof el.pause === 'function') el.pause();
+      } catch {}
+    });
+  },
+
   hideTooltip() {
     this.stopPointerWatch();
     if (this.activeTooltip) {
+      this.disableAutoplayMedia(this.activeTooltip);
       this.activeTooltip.remove();
       this.activeTooltip = null;
     }
@@ -283,6 +298,7 @@ const tooltips = {
         this.loadedContent[quoteUrl] = html;
         if (this.activeTooltip && this.activeQuote?.href === quoteUrl) {
           this.activeTooltip.innerHTML = html;
+          this.disableAutoplayMedia(this.activeTooltip);
           this.fitTooltip(this.activeTooltip, this.activeQuote.getBoundingClientRect());
         }
       })
@@ -367,6 +383,7 @@ const tooltips = {
 
       if (this.loadedContent[quoteUrl]) {
         tooltip.innerHTML = this.loadedContent[quoteUrl];
+        this.disableAutoplayMedia(tooltip);
         this.fitTooltip(tooltip, rect);
         return;
       }

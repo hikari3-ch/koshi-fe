@@ -75,6 +75,24 @@ window.initializeExpansion = function () {
         omittedPosts.style.display = 'none';
         expandedPosts.style.display = 'inline';
 
+        const mediaSrc = (el) => el.currentSrc || el.getAttribute('src') || el.querySelector('source')?.getAttribute('src') || '';
+        const playingSrcs = new Set();
+        document.querySelectorAll('audio').forEach((a) => {
+          if (!a.paused && !a.ended) {
+            const s = mediaSrc(a);
+            if (s) playingSrcs.add(s);
+          }
+        });
+        (threadRoot || additionalReplies).querySelectorAll('audio[data-deferred-autoplay="1"]').forEach((audio) => {
+          const s = mediaSrc(audio);
+          if (s && playingSrcs.has(s)) return;
+          if (s) playingSrcs.add(s);
+          try {
+            const p = audio.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          } catch {}
+        });
+
         if (window.markYouPosts) window.markYouPosts();
         if (window.initializePostMenus) window.initializePostMenus(additionalReplies);
         if (typeof window.initializeThumbnails === 'function') window.initializeThumbnails();
@@ -95,6 +113,17 @@ window.initializeExpansion = function () {
 
     const handleCollapse = function (e) {
       e.preventDefault();
+      const threadRoot = footer.closest('.thread');
+      [additionalReplies, threadRoot].forEach((scope) => {
+        if (!scope || typeof scope.querySelectorAll !== 'function') return;
+        const selector = scope === additionalReplies ? 'audio, video' : 'audio[data-deferred-autoplay="1"], video[data-deferred-autoplay="1"]';
+        scope.querySelectorAll(selector).forEach((el) => {
+          try {
+            el.pause();
+            el.currentTime = 0;
+          } catch {}
+        });
+      });
       additionalReplies.style.display = 'none';
       omittedPosts.style.display = 'inline';
       expandedPosts.style.display = 'none';
@@ -147,6 +176,11 @@ window.initializeThreadCollapse = function () {
     const map = readMap();
     if (collapseBtn) {
       threadEl.classList.add('thread-collapsed');
+      threadEl.querySelectorAll('audio, video').forEach((el) => {
+        try {
+          el.pause();
+        } catch {}
+      });
       map[key] = true;
     } else {
       threadEl.classList.remove('thread-collapsed');
