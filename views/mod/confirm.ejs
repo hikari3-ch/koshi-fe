@@ -1,0 +1,16 @@
+<% title = label; %>
+<h1><%= label %></h1>
+<fieldset>
+<legend>Confirm</legend>
+<p><%= label %>: <%= subject %>?</p>
+<form method="post" action="<%= action %>">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<% Object.keys(fields).forEach(function (name) { %>
+<input type="hidden" name="<%= name %>" value="<%= fields[name] == null ? '' : fields[name] %>">
+<% }) %>
+<div class="mod-actions">
+<button type="submit"><%= label %></button>
+<a href="<%= cancelUrl %>">Cancel</a>
+</div>
+</form>
+</fieldset>

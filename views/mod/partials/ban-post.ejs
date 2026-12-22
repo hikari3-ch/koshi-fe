@@ -1,0 +1,13 @@
+<% if (bannedPost) { var bp = bannedPost; %>
+<div class="mod-ban-post">
+<p class="mod-ban-post-head">
+<% if (bp.threadId) { %><a href="/<%= bp.boardUri %>/thread/<%= bp.threadId %><%= bp.postId ? '#' + bp.postId : '' %>">/<%= bp.boardUri %>/<%= bp.postId ? ' No.' + bp.postId : '' %></a><% } else { %>/<%= bp.boardUri %>/ (never posted)<% } %>
+<% if (bp.isThread) { %> (thread)<% } %>
+<% if (bp.subject) { %> <strong><%= bp.subject %></strong><% } %>
+<% if (bp.name) { %> <%= bp.name %><% } %>
+<% if (bp.creation) { %> <%= new Date(bp.creation).toLocaleString() %><% } %>
+</p>
+<% (bp.files || []).forEach(function (f) { %><p class="mod-ban-post-file">File: <% if (f.path && !locals.hideFileLinks) { %><a href="<%= f.path %>"><%= f.name || f.path %></a><% } else { %><%= f.name || 'unnamed' %><% } %></p><% }) %>
+<% if (bp.message) { %><div class="mod-ban-post-text"><%= bp.message %></div><% } else { %><p class="mod-hint">No text.</p><% } %>
+</div>
+<% } %>

@@ -20,7 +20,7 @@ window.initializeExpansion = function () {
 
       try {
         isExpanding = true;
-        const currentPath = location.pathname.split('/').filter((p) => p)[0];
+        const currentPath = (window.sitePath?.() || window.location.pathname).split('/').filter((p) => p)[0];
         const threadRoot = footer.closest('.thread');
         const firstLink = threadRoot?.querySelector('a[href^="/"]');
         const hrefMatch = firstLink?.getAttribute('href')?.match(/^\/([^/]+)\//);

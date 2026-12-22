@@ -38,7 +38,7 @@ document.addEventListener('click', (e) => {
   const link = e.target instanceof Element && e.target.closest('a.linkQuote[href*="#q"]');
   if (!link || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
   const url = new URL(link.href, window.location.href);
-  if (url.pathname !== window.location.pathname || !url.hash.startsWith('#q')) return;
+  if (url.pathname !== (window.sitePath?.() || window.location.pathname) || !url.hash.startsWith('#q')) return;
   e.preventDefault();
   insertQuote(url.hash.substring(2));
 });

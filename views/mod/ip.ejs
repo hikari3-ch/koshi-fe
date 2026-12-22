@@ -1,17 +1,30 @@
 <% title = 'IP ' + ip; %>
 <h1>IP <%= ip %></h1>
+<% if (record) { %>
+<fieldset>
+<legend>Offense record (<%= record.total %><%= record.active ? ', ' + record.active + ' active' : '' %>)</legend>
+<%- include('partials/offense-table', { record }) %>
+</fieldset>
+<% } %>
+<fieldset>
+<legend>Notes</legend>
+<% if (notes.length) { %><%- include('partials/note-list', { notes }) %><% } %>
+<form class="ip-note-form mod-inline-form">
+<input name="target" value="<%= ip %>" aria-label="IP, range or ASN" title="IP, range (1.2.3.0/24 or 1.2.3.*) or ASN (AS1234)" required>
+<input name="note" placeholder="Note, e.g. Likely TD" maxlength="<%= maxNoteLength %>" size="40" aria-label="Note" required>
+<button type="submit">Add note</button>
+</form>
+</fieldset>
 <p>
 IP address: <strong><%= ip %></strong><br>
 Hostname: <% if (info && info.hostname) { %><%= info.hostname %><% } else { %>(no reverse DNS)<% } %><br>
 ISP: <% if (info && info.isp) { %><%= info.isp %><% } else { %>(unknown)<% } %><br>
 Country: <% if (info && info.countryCode) { %><% if (info.countryName) { %><%= info.countryName %> <% } %>(<%= info.countryCode %>)<% } else { %>(unknown)<% } %><br>
-<% const asn = (info && info.asn) || storedAsn; %>
-ASN: <% if (asn) { %><%= asn %><% if (info && info.prefix) { %> <%= info.prefix %><% } %><% } else { %>(unknown)<% } %><br>
+ASN: <% if (asn) { %><a href="/mod/latest?asn=<%= asn %>" title="All posts from this ASN">AS<%= asn %></a><% if (info && info.prefix) { %> <%= info.prefix %><% } %><% } else { %>(unknown)<% } %><br>
 Posts: <strong><%= total %></strong> from this IP
 </p>
 <p>
 [<a href="/mod/media?ip=<%= encodeURIComponent(ip) %>">File history</a>]
-<% if (globalStaff) { %>[<a href="/mod/offense?ip=<%= encodeURIComponent(ip) %>">Offense record</a>]<% } %>
 [<a href="/mod/latest?ip=<%= encodeURIComponent(ip) %>">Latest search</a>]
 </p>
 <hr>

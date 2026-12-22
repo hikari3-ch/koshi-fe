@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', function () {
       } catch {
         storedPasswords = {};
       }
-      const boardUri = window.location.pathname.split('/')[1];
+      const boardUri = (window.sitePath?.() || window.location.pathname).split('/')[1];
 
       let missingPasswords = [];
       let postPasswords = {};
@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', function () {
             passwordFound = true;
           }
         } else {
-          const pathParts = window.location.pathname.split('/');
+          const pathParts = (window.sitePath?.() || window.location.pathname).split('/');
           if (pathParts.length >= 4 && pathParts[2] === 'thread') {
             const threadId = pathParts[3];
             const key = `${boardUri}/${threadId}/${postId}`;

@@ -8,6 +8,11 @@
       <br><br>
       <b><%= ban.reason %></b>
       <br><br>
+      <% if (ban.post) { %>
+      The post you were banned for:
+      <%- include('mod/partials/ban-post', { bannedPost: ban.post, hideFileLinks: true }) %>
+      <br>
+      <% } %>
       This ban will expire on <b><%= ban.expiration %></b>.
       <br><br>
       You can appeal this ban by submitting an appeal below.

@@ -1,0 +1,15 @@
+<% title = 'IP Notes'; %>
+<h1>IP Notes</h1>
+<fieldset>
+<legend>Add a note</legend>
+<form class="ip-note-form mod-inline-form">
+<input name="target" placeholder="IP, range or ASN" value="<%= target %>" aria-label="IP, range or ASN" required>
+<input name="note" placeholder="Note, e.g. Likely TD" maxlength="<%= maxNoteLength %>" size="40" aria-label="Note" required>
+<button type="submit">Add</button>
+</form>
+<p class="mod-hint">The note shows next to the IP on every matching post, to staff who can see IPs. Use 1.2.3.4, 1.2.3.0/24, 1.2.3.* or AS1234.</p>
+</fieldset>
+<fieldset>
+<legend>Notes</legend>
+<%- include('partials/note-list', { notes }) %>
+</fieldset>

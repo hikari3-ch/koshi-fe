@@ -1,12 +1,13 @@
 <% title = 'Logs'; %>
 <table class="mod-table">
-<tr><th>Time</th><th>User</th><th>Type</th><th>Board</th><th>Description</th></tr>
+<tr><th>Time</th><th>User</th><th>Type</th><th>Board</th><th>IP</th><th>Description</th></tr>
 <% logs.forEach(log => { %>
 <tr>
 <td><%= new Date(log.time).toLocaleString() %></td>
 <td><%= log.user %></td>
 <td><%= log.type %></td>
 <td><% if (log.boardUri) { %>/<%= log.boardUri %>/<% } else { %>-<% } %></td>
+<td class="mod-log-ip"><% if (log.ipRaw) { %><a href="/mod/ip/<%= encodeURIComponent(log.ipRaw) %>"><%= log.ipDisplay %></a><% } else if (log.ipDisplay) { %><span title="<%= log.ipDisplay %>"><%= log.ipDisplay.length > 45 ? log.ipDisplay.slice(0, 16) + '…' : log.ipDisplay %></span><% } else { %>-<% } %></td>
 <td><%= log.description %></td>
 </tr>
 <% }) %>

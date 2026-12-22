@@ -248,6 +248,8 @@
     open(editLink);
   });
 
+  window.openEditPost = open;
+
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && state.popup && state.popup.style.display === 'block') close();
   });

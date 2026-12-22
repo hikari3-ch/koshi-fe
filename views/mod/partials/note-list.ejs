@@ -1,0 +1,16 @@
+<% if (notes.length) { %>
+<table class="mod-table">
+<tr><th>Applies to</th><th>Note</th><th>By</th><th>Added</th><th></th></tr>
+<% notes.forEach(function (n) { %>
+<tr>
+<td class="mod-nowrap"><% if (n.kind === 'asn') { %><a href="/mod/latest?asn=<%= n.target %>">AS<%= n.target %></a><% } else if (n.kind === 'ip') { %><a href="/mod/ip/<%= encodeURIComponent(n.target) %>"><%= n.target %></a><% } else { %><%= n.target %><% } %></td>
+<td><span class="mod-ip-note"><%= n.note %></span></td>
+<td><%= n.author || '' %></td>
+<td class="mod-nowrap"><%= n.created ? new Date(n.created).toLocaleString() : '' %></td>
+<td class="mod-cell-action"><button type="button" class="ip-note-delete" data-id="<%= n._id %>">Remove</button></td>
+</tr>
+<% }) %>
+</table>
+<% } else { %>
+<p class="mod-hint">No notes.</p>
+<% } %>

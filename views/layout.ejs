@@ -30,9 +30,11 @@ const secondaryFaviconHref = rawSecondaryFavicon
 <link rel="stylesheet" href="<%= hrefStr %>?v=<%= hrefStr.startsWith('/') ? locals.assetVersion(hrefStr.slice(1)) : '1' %>">
 <% }) %>
 <link id="theme-css" rel="stylesheet" href="/css/<%= themeCfg.defaultTheme || 'yotsuba-b' %>.css">
-<script src="/js/csrf.js?v=<%= locals.assetVersion('js/csrf.js') %>"></script>
+<% if (locals.modPath) { %><script>window.modPath = <%- JSON.stringify(locals.modPath).replace(/</g, '\\u003c') %>;</script>
+<% } %><script src="/js/csrf.js?v=<%= locals.assetVersion('js/csrf.js') %>"></script>
 <script src="/js/dom.js?v=<%= locals.assetVersion('js/dom.js') %>"></script>
-<script src="/js/alert.js?v=<%= locals.assetVersion('js/alert.js') %>"></script>
+<% if (locals.modPath) { %><script src="/js/mod-path.js?v=<%= locals.assetVersion('js/mod-path.js') %>"></script>
+<% } %><script src="/js/alert.js?v=<%= locals.assetVersion('js/alert.js') %>"></script>
 <script>window.boardDefaultTheme = <%- JSON.stringify(locals.boardDefaultTheme || '').replace(/</g, '\\u003c') %>;</script>
 <script>window.siteDisabledTabs = <%- JSON.stringify(locals.siteDisabledTabs || { mascots: false, customThemes: false }).replace(/</g, '\\u003c') %>;</script>
 <script>window.currentBoardUri = <%- JSON.stringify(locals.boardUri || '').replace(/</g, '\\u003c') %>;</script>

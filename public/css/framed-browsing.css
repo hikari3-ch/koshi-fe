@@ -21,7 +21,7 @@ body.framed-browsing .frame-sidebar {
   box-sizing: border-box;
   color: #ccc;
   flex: 0 0 15%;
-  font: 11px Verdana, Arial, sans-serif;
+  font: 12px Verdana, Arial, sans-serif;
   height: 100vh;
   line-height: 1.4;
   min-width: 150px;
@@ -107,7 +107,7 @@ body.framed-browsing .frame-sidebar .navtopright {
 
 body.framed-browsing .frame-sidebar .navtopright a,
 body.framed-browsing .frame-sidebar .navtopright .header-search-form {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 body.framed-browsing .frame-sidebar .header-search-form {
@@ -198,7 +198,7 @@ body.framed-browsing .frame-sidebar .thread-refresh-controls {
 body.framed-browsing .frame-sidebar #footer-links {
   color: #999999;
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   padding: 5px 8px;
   white-space: normal;
 }

@@ -7,6 +7,7 @@ window.csrfHeaders = function csrfHeaders(extra) {
   const headers = Object.assign({}, extra || {});
   const token = window.getCsrfToken();
   if (token) headers['X-CSRF-Token'] = token;
+  if (window.modPath) headers['X-Mod-View'] = '1';
   return headers;
 };
 

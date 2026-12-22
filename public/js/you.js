@@ -2,7 +2,7 @@ function markYouPosts() {
   try {
     const postPasswords = JSON.parse(localStorage.getItem('postingPasswords') || '{}');
 
-    const pathParts = window.location.pathname.split('/');
+    const pathParts = (window.sitePath?.() || window.location.pathname).split('/');
     const boardUri = pathParts[1];
     const isThreadPage = pathParts.length >= 4 && pathParts[2] === 'thread';
     const threadId = isThreadPage ? pathParts[3] : null;

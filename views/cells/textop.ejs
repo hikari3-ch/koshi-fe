@@ -17,6 +17,7 @@ var controls = modView || locals.modControls;
           <span class="name" data-post-id="<%= thread.threadId %>" data-board="<%= boardUri %>"><%- thread.name %></span>
           <% } %>
         <%- include('../partials/post-flag', { flag: thread.flag, flagName: thread.flagName }).trim() %>
+        <% if (controls) { %><%- include('/mod/partials/staff-info', { post: thread, showIp }) %><% } %>
         <%- include('../partials/time', { date: thread.creation }) %>
         <span class="post-num"><a class="linkQuote" title="Link to this post" href="<%= threadHref %>#<%= thread.threadId %>">No.</a> <a class="linkQuote" title="Reply to this post" href="<%= href %>#q<%= thread.threadId %>"><%= thread.threadId %></a><%- include('agree-button', { postId: thread.threadId, isThread: true, agreeCount: thread.agreeCount }) %></span>
         <% if (controls) { %>
@@ -32,9 +33,6 @@ var controls = modView || locals.modControls;
             <span title="Bumplocked">⚓</span>
           <% } %>
         <div class="backlinks"></div>
-        <% if (controls) { %>
-        <%- include('/mod/partials/staff-info', { post: thread, showIp }) %>
-        <% } %>
       </div>
     </div>
     <div class="thread-content"><%- thread.markdown %>

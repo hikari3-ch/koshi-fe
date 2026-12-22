@@ -18,7 +18,7 @@ if (searchBox) {
 }
 
 async function performSearch(query) {
-  const boardUri = window.location.pathname.split('/')[1];
+  const boardUri = (window.sitePath?.() || window.location.pathname).split('/')[1];
 
   const threadsEl = document.querySelector('#thread-container .threads');
 
@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       try {
         const formData = new FormData(form);
-        const boardUri = window.location.pathname.split('/')[1];
+        const boardUri = (window.sitePath?.() || window.location.pathname).split('/')[1];
         const postPassword = window.postPassword
           ? window.postPassword.ensure()
           : String(formData.get('post-password') || '').trim() || generateRandomPassword();
@@ -160,7 +160,8 @@ document.addEventListener('DOMContentLoaded', function () {
               }
             }
 
-            window.location.href = `/${boardUri}/thread/${result.threadId}`;
+            const threadUrl = `/${boardUri}/thread/${result.threadId}`;
+            window.location.href = window.toModPath?.(threadUrl) || threadUrl;
           } else if (result.error === 'captcha') {
             const msg = result.message || 'Solve the captcha before posting.';
             window.captchaWidget?.expire({ open: true, notice: msg });

@@ -1,8 +1,10 @@
 <% title = 'Latest'; %>
 <h1>Latest</h1>
+<% if (query.asn) { %><p class="mod-subnav"><strong><%= total %></strong> posts from <%= /^as/i.test(query.asn) ? query.asn : 'AS' + query.asn %></p><% } %>
 <div class="mod-latest">
 <form method="get" class="mod-inline-form mod-latest-search">
 <% if (showIp) { %><input name="ip" placeholder="IP" value="<%= query.ip || '' %>"><% } %>
+<input name="asn" placeholder="ASN" value="<%= query.asn || '' %>">
 <input name="banId" placeholder="Ban ID" value="<%= query.banId || '' %>">
 <input name="boardUri" placeholder="Board" value="<%= query.boardUri || '' %>">
 <input name="threadId" placeholder="Thread" value="<%= query.threadId || '' %>">

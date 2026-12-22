@@ -9,6 +9,12 @@ async function modPost(url, body) {
   return data;
 }
 
+// The browser keeps #post on the login page's address, but the server never sees it.
+function afterLogin(redirect) {
+  const target = redirect || '/mod';
+  return target.includes('#') ? target : target + location.hash;
+}
+
 function selectedKeys() {
   return [...document.querySelectorAll('.mod-select:checked')].map((el) => el.value);
 }
@@ -39,7 +45,7 @@ document.getElementById('mod-login-form')?.addEventListener('submit', async (e) 
       }
       return;
     }
-    location.href = data.redirect || '/mod';
+    location.href = afterLogin(data.redirect);
   } catch (err) {
     alert(err.message);
   }
@@ -53,7 +59,7 @@ document.getElementById('mod-totp-form')?.addEventListener('submit', async (e) =
     if (data.usedRecoveryCode) {
       await alert(`Signed in using a recovery code. ${data.recoveryCodesRemaining} recovery code(s) remaining.`);
     }
-    location.href = data.redirect || '/mod';
+    location.href = afterLogin(data.redirect);
   } catch (err) {
     alert(err.message);
   }
@@ -101,7 +107,7 @@ document.getElementById('mod-logout')?.addEventListener('click', async () => {
   location.href = '/mod/login';
 });
 
-function banPayload(action) {
+function panelBanPayload(action) {
   const selections = selectedKeys();
   if (!selections.length) throw new Error('Select posts');
   return {
@@ -120,7 +126,7 @@ function banPayload(action) {
 
 document.getElementById('mod-ban')?.addEventListener('click', async () => {
   try {
-    await modPost('/mod/api/content', banPayload('ban'));
+    await modPost('/mod/api/content', panelBanPayload('ban'));
     location.reload();
   } catch (err) {
     alert(err.message);
@@ -129,7 +135,7 @@ document.getElementById('mod-ban')?.addEventListener('click', async () => {
 
 document.getElementById('mod-ban-delete')?.addEventListener('click', async () => {
   try {
-    await modPost('/mod/api/content', banPayload('ban-delete'));
+    await modPost('/mod/api/content', panelBanPayload('ban-delete'));
     location.reload();
   } catch (err) {
     alert(err.message);
@@ -251,6 +257,46 @@ document.getElementById('mod-close-reports')?.addEventListener('submit', async (
   } catch (err) {
     alert(err.message);
   }
+});
+
+document.addEventListener('click', async (e) => {
+  const link = e.target instanceof Element && e.target.closest('.mod-file-actions a[href^="/mod/file/"]');
+  if (!link || e.button !== 0 || e.ctrlKey || e.metaKey) return;
+  e.preventDefault();
+  const url = new URL(link.href, location.href);
+  const { delete: alsoDelete, ...file } = Object.fromEntries(url.searchParams);
+  const unlinking = url.pathname.endsWith('/unlink');
+  if (unlinking && !e.shiftKey && !confirm(alsoDelete ? 'Unlink this file and delete it from the server?' : 'Unlink this file from the post?')) return;
+  try {
+    await modPost(url.pathname.replace('/mod/', '/mod/api/'), unlinking ? { ...file, alsoDelete: alsoDelete === '1' } : file);
+    location.reload();
+  } catch (err) {
+    alert(err.message);
+  }
+});
+
+document.querySelectorAll('.ip-note-form').forEach((form) => {
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await modPost('/mod/api/notes', Object.fromEntries(new FormData(form)));
+      location.reload();
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+});
+
+document.querySelectorAll('.ip-note-delete').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    if (!confirm('Remove this note?')) return;
+    try {
+      await modPost('/mod/api/notes/delete', { noteId: btn.dataset.id });
+      location.reload();
+    } catch (err) {
+      alert(err.message);
+    }
+  });
 });
 
 document.querySelectorAll('.lift-ban').forEach((btn) => {

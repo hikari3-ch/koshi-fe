@@ -4,10 +4,11 @@
 <% bans.forEach((b, i) => { %>
 <% if (i) { %><hr><% } %>
 <p>
-<%= b.reason %><br>
-<%= b.appeal %><br>
-<%= b.expiration ? new Date(b.expiration).toLocaleString() : 'perm' %><br>
+Reason: <strong><%= b.reason %></strong><br>
+Appeal: <%= b.appeal %><br>
+Expires: <%= b.expiration ? new Date(b.expiration).toLocaleString() : 'perm' %><br>
 <button type="button" class="appeal-action" data-id="<%= b._id %>" data-action="accept">Accept</button>
 <button type="button" class="appeal-action" data-id="<%= b._id %>" data-action="deny">Deny</button>
 </p>
+<%- include('partials/ban-post', { bannedPost: b.post }) %>
 <% }) %>

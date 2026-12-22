@@ -3,6 +3,8 @@ var archivePrefix = locals.isArchive ? 'archive/' : '';
 var href = '/' + boardUri + '/' + archivePrefix + 'thread/' + thread.threadId;
 var threadHref = modView ? '/mod/thread/' + boardUri + '/' + thread.threadId : href;
 var controls = modView || locals.modControls;
+// Latest and the IP page list OPs with this template too.
+var isOp = Number(reply.postId) === Number(thread.threadId);
 %>
 <div class="reply<%= controls && reply.isTor ? ' mod-tor-post' : '' %>"
 data-post-id="<%= reply.postId %>"
@@ -12,7 +14,7 @@ data-board="<%= boardUri %>"
 <% if (locals.replyNumber != null) { %>data-reply-number="<%= replyNumber %>"<% } %>>
   <div class="post-info">
     <% if (locals.replyNumber != null) { %><span class="reply-number" title="Reply #<%= replyNumber %>"><%= replyNumber %></span> <% } %><% if (!modView) { %><span class="post-quote">&gt;&gt;</span> <% } %>
-    <% if (!locals.isSearchResult) { %><input type="checkbox" class="<%= modView ? 'mod-select' : 'post-checkbox' %>" <% if (modView) { %>value="<%= boardUri %>-<%= thread.threadId %>-<%= reply.postId %>"<% } else { %>name="posts" form="delete-form" value="<%= reply.postId %>-false"<% } %>><% } %>
+    <% if (!locals.isSearchResult) { %><input type="checkbox" class="<%= modView ? 'mod-select' : 'post-checkbox' %>" <% if (modView) { %>value="<%= boardUri %>-<%= thread.threadId %><%= isOp ? '' : '-' + reply.postId %>"<% } else { %>name="posts" form="delete-form" value="<%= reply.postId %>-false"<% } %>><% } %>
     Name:
     <% const cap = locals.capcodeFor(reply.signedRole); %>
     <% if (cap) { %>
@@ -21,16 +23,14 @@ data-board="<%= boardUri %>"
         <span class="name" data-post-id="<%= reply.postId %>" data-board="<%= boardUri %>" data-thread-id="<%= thread.threadId %>"><% if (reply.sage) { %><a class="sage-name-link" href=" /sage" title="sage"><%- reply.name %></a><% } else { %><%- reply.name %><% } %></span>
       <%}%>
       <%- include('../partials/post-flag', { flag: reply.flag, flagName: reply.flagName }).trim() %>
+      <% if (controls) { %><%- include('/mod/partials/staff-info', { post: reply, showIp }) %><% } %>
       <%- include('../partials/time', { date: reply.creation }) %>
     <span class="post-num"><a class="linkQuote" title="Link to this post" href="<%= threadHref %>#<%= reply.postId %>">No.</a>
     <a class="linkQuote" title="Reply to this post" href="<%= href %>#q<%= reply.postId %>"><%= reply.postId %></a><%- include('agree-button', { postId: reply.postId, isThread: false, agreeCount: reply.agreeCount }) %></span>
     <% if (controls) { %>
-    <%- include('/mod/partials/post-links', { boardUri, thread, postId: reply.postId, isThread: false, post: reply, showIp, globalStaff }) %>
+    <%- include('/mod/partials/post-links', { boardUri, thread, postId: reply.postId, isThread: isOp, post: reply, showIp, globalStaff }) %>
     <% } %>
     <div class="backlinks"></div>
-    <% if (controls) { %>
-    <%- include('/mod/partials/staff-info', { post: reply, showIp }) %>
-    <% } %>
   </div>
   <div class="reply-content"><%
     let parsedMSG = locals.expandMediaEmbeds(reply.markdown);

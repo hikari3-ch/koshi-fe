@@ -1,0 +1,18 @@
+<% if (!record.offenses.length) { %>
+<p class="mod-hint">Nothing on record.</p>
+<% } else { %>
+<table class="mod-table mod-offenses">
+<tr><th>Status</th><th>Type</th><th>Date</th><th>Reason and post</th><th>Board</th><th>By</th><th>Expires</th></tr>
+<% record.offenses.forEach(function (o) { %>
+<tr>
+<td><span class="mod-status mod-status-<%= o.status %>"><%= o.status %></span></td>
+<td class="mod-nowrap"><%= o.kind %><% if (o.scope) { %><div class="mod-unit"><%= o.scope %></div><% } %></td>
+<td class="mod-nowrap"><%= o.date ? new Date(o.date).toLocaleString() : '' %></td>
+<td class="mod-ban-reason"><%= o.reason || '' %><% if (!o.reason) { %><span class="mod-unit">no reason given</span><% } %><%- include('ban-post', { bannedPost: o.post }) %></td>
+<td><%= o.boardUri ? '/' + o.boardUri + '/' : 'all' %></td>
+<td><%= o.mod || '' %></td>
+<td class="mod-nowrap"><%= o.expiration ? new Date(o.expiration).toLocaleString() : 'never' %></td>
+</tr>
+<% }) %>
+</table>
+<% } %>

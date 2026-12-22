@@ -28,12 +28,12 @@
 <div class="mod-unit">#<%= b.idStr %></div>
 <% if (b.hasIp) { %><div class="mod-ban-links"><a href="/mod/latest?banId=<%= b.idStr %>">Posts</a> / <a href="/mod/offense?banId=<%= b.idStr %>">Offenses</a> / <a href="/mod/media?banId=<%= b.idStr %>">Files</a></div><% } %>
 </td>
-<td class="mod-ban-reason"><%= b.reason || '' %><% if (!b.reason) { %><span class="mod-unit">no reason given</span><% } %></td>
+<td class="mod-ban-reason"><%= b.reason || '' %><% if (!b.reason) { %><span class="mod-unit">no reason given</span><% } %><%- include('partials/ban-post', { bannedPost: b.post }) %></td>
 <td><%= b.boardUri ? '/' + b.boardUri + '/' : 'all' %></td>
 <td><%= b.appliedBy || '' %></td>
 <td class="mod-nowrap"><%= b.expiration ? new Date(b.expiration).toLocaleString() : 'never' %><% if (b.expired) { %> <span class="mod-unit">(expired)</span><% } %></td>
 <td class="mod-nowrap"><span class="mod-ban-seen <%= b.seen ? 'mod-ban-seen-yes' : 'mod-ban-seen-no' %>"><%= b.seen ? 'Yes' : 'No' %></span></td>
-<td class="mod-cell-action"><% if (!b.expired) { %><button type="button" class="lift-ban" data-id="<%= b._id %>">Lift</button><% } else { %><span class="mod-unit">Lifted</span><% } %></td>
+<td class="mod-cell-action"><% if (!b.expired) { %><button type="button" class="lift-ban" data-id="<%= b._id %>">Lift</button><% } else { %><span class="mod-unit"><%= b.lifted ? 'Lifted' : 'Expired' %></span><% } %></td>
 </tr>
 <% }) %>
 </table>

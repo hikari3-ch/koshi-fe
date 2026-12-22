@@ -39,6 +39,7 @@ var controls = modView || locals.modControls;
         <% } %>
       </span>
       <%- include('../partials/post-flag', { flag: thread.flag, flagName: thread.flagName }).trim() %>
+      <% if (controls) { %><%- include('/mod/partials/staff-info', { post: thread, showIp }) %><% } %>
       <% if (thread.pinned) { %><span title="Sticky"><img src="/img/sticky.gif"></span><% } %>
       <% if (thread.locked) { %><span title="Locked"><img src="/img/locked.gif"></span><% } %>
       <% if (thread.autoSage) { %><span title="Bumplocked">⚓</span><% } %>
@@ -60,7 +61,6 @@ var controls = modView || locals.modControls;
   <% if (controls) { %>
   <div class="mod-post-meta">
     <span class="mod-post-links"><%- include('/mod/partials/post-links', { boardUri, thread, postId: id, isThread: true, post: thread, showIp, globalStaff }) %></span>
-    <%- include('/mod/partials/staff-info', { post: thread, showIp }) %>
   </div>
   <% } %>
   <div class="backlinks"></div>

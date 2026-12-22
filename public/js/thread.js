@@ -45,7 +45,7 @@ document.addEventListener('click', (e) => {
   } catch {
     return;
   }
-  if (url.pathname !== window.location.pathname || !/^#\d+$/.test(url.hash)) return;
+  if (url.pathname !== (window.sitePath?.() || window.location.pathname) || !/^#\d+$/.test(url.hash)) return;
   const postId = url.hash.slice(1);
   const el =
     document.querySelector(`.reply[data-post-id="${postId}"], .op[data-post-id="${postId}"]`) ||
@@ -175,7 +175,7 @@ const threadAutoRefresh = {
     const threadElement = document.querySelector('.thread');
     if (!threadElement || !document.getElementById('thread-refresh-btn')) return;
 
-    this.boardUri = location.pathname.split('/')[1];
+    this.boardUri = (window.sitePath?.() || window.location.pathname).split('/')[1];
     this.threadId = threadElement.id;
     this.isArchive = location.pathname.includes('/archive/');
     lastReplyId = getLastReplyIdFromDom();

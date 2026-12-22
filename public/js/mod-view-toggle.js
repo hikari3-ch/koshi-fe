@@ -21,6 +21,8 @@ document.addEventListener('click', async (e) => {
       location.href = regularUrl;
     } else if (data.modViewEnabled === true && modUrl) {
       location.href = modUrl;
+    } else if (data.modViewEnabled === false && window.sitePath) {
+      location.href = window.sitePath() + location.search + location.hash;
     } else {
       location.reload();
     }

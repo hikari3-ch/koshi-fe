@@ -22,7 +22,7 @@
   let enabled = false;
 
   const isBoardPage = () => {
-    const path = window.location.pathname;
+    const path = (window.sitePath?.() || window.location.pathname);
     const main = document.querySelector('main.content');
     if (path === '/' || !main || main.classList.contains('mod-page')) return false;
     if (document.querySelector('.search-page')) return false;
@@ -32,7 +32,7 @@
   };
 
   const boardRoot = () => {
-    const segment = window.location.pathname.split('/')[1] || '';
+    const segment = (window.sitePath?.() || window.location.pathname).split('/')[1] || '';
     if (!segment || segment.toLowerCase() === 'all') return null;
     return `/${segment}/`;
   };

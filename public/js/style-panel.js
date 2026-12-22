@@ -467,7 +467,7 @@
         });
 
         if (shouldFilter) {
-          const boardUri = (typeof window !== 'undefined' && window.location?.pathname?.split('/')[1]) || 'unknown';
+          const boardUri = (typeof window !== 'undefined' && (window.sitePath?.() || window.location?.pathname)?.split('/')[1]) || 'unknown';
           const postId = post.dataset.postId || post.id || 'unknown';
 
           const unhideButton = document.createElement('button');
@@ -537,7 +537,7 @@
 
     isCatalogOrModPage() {
       if (typeof window === 'undefined' || !window.location) return { isMod: false, isCatalog: false };
-      const p = String(window.location.pathname || '');
+      const p = String(window.sitePath?.() || window.location.pathname || '');
       return {
         isMod: p === '/mod' || p.startsWith('/mod/'),
         isCatalog: /\/catalog(?:\.html)?$/.test(p)

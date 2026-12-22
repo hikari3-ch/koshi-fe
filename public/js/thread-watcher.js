@@ -1,6 +1,6 @@
 const watchedThreads = {
   init() {
-    const pathMatch = location.pathname.match(/^\/([^/]+)\/thread\/(\d+)/);
+    const pathMatch = (window.sitePath?.() || window.location.pathname).match(/^\/([^/]+)\/thread\/(\d+)/);
     this.isInThread = !!pathMatch;
     this.pageBoard = pathMatch ? pathMatch[1] : null;
     this.pageThread = pathMatch ? pathMatch[2] : null;
@@ -150,7 +150,7 @@ const watchedThreads = {
     if (!threadElement) return;
 
     const threadId = String(threadElement.dataset.postId || threadElement.dataset.threadId);
-    const boardUri = threadElement.dataset.board || location.pathname.split('/')[1];
+    const boardUri = threadElement.dataset.board || (window.sitePath?.() || window.location.pathname).split('/')[1];
 
     if (heartIcon.classList.contains('watch-thread-off')) {
       const subject = threadElement.querySelector('.subject, .thread-subject')?.textContent?.trim();

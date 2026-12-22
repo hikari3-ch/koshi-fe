@@ -1,6 +1,11 @@
 <% if (post.isTor) { %>
-<p class="mod-tor-info"><span class="tor-badge">TOR &middot; <%= post.torKind === 'onion' ? 'Onion Service' : 'Exit Node' %></span> <span class="mod-tor-note">IP hidden (delete posts only)</span></p>
+<span class="mod-ip-info mod-tor-info"><span class="tor-badge">TOR &middot; <%= post.torKind === 'onion' ? 'Onion Service' : 'Exit Node' %></span> <span class="mod-tor-note">IP hidden (delete posts only)</span></span>
 <% } else if (post.ipDisplay) { %>
-
-<p>Ip: <% if (showIp && post.ipRaw) { %><a href="/mod/ip/<%= encodeURIComponent(post.ipRaw) %>" title="IP information"><%= post.ipDisplay %></a><% } else { %><%= post.ipDisplay %><% } %><% if (post.asn) { %> /ASN <%= post.asn %><% } %><% if (post.bypassDisplay) { %> /Bypass <%= post.bypassDisplay %><% } %></p>
+<%
+var offenseCount = Number(post.offenseCount) || 0;
+var recordUrl = post.ipRaw
+  ? '/mod/ip/' + encodeURIComponent(post.ipRaw)
+  : '/mod/offense?boardUri=' + encodeURIComponent(boardUri) + '&threadId=' + thread.threadId + (post.postId ? '&postId=' + post.postId : '');
+%>
+<span class="mod-ip-info"><span class="mod-ip">[IP: <% if (showIp && post.ipRaw) { %><a href="/mod/ip/<%= encodeURIComponent(post.ipRaw) %>" title="Posts, notes and offense record of this IP"><%= post.ipDisplay %></a><% } else { %><span title="<%= post.ipDisplay %>"><%= post.ipDisplay.length > 45 ? post.ipDisplay.slice(0, 16) + '…' : post.ipDisplay %></span><% } %>]</span><% (post.ipNotes || []).forEach(function (n) { %> <span class="mod-ip-note" title="Note on <%= n.kind === 'asn' ? 'AS' + n.target : n.target %><%= n.author ? ' by ' + n.author : '' %>"><%= n.note %></span><% }) %><% if (offenseCount) { %> <a class="mod-offense-flag" href="<%= recordUrl %>" title="Bans and warnings on record for this IP">⚠ <%= offenseCount %> on record</a><% } %><% if (post.asn) { %> <span class="mod-asn">[<a href="/mod/latest?asn=<%= post.asn %>" title="All posts from this ASN">AS<%= post.asn %></a>]</span><% } %><% if (post.bypassDisplay) { %> <span class="mod-asn">[Bypass: <%= post.bypassDisplay %>]</span><% } %></span>
 <% } %>

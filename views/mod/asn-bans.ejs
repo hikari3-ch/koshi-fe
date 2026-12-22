@@ -12,12 +12,12 @@
 <tr><th>ASN</th><th>Board</th><th>Reason</th><th>By</th><th>Seen</th><th></th></tr>
 <% bans.forEach(b => { %>
 <tr>
-<td><%= b.asn %></td>
+<td><a href="/mod/latest?asn=<%= b.asn %>" title="All posts from this ASN">AS<%= b.asn %></a></td>
 <td><% if (b.boardUri) { %>/<%= b.boardUri %>/<% } else { %>global<% } %></td>
 <td><%= b.reason %></td>
 <td><%= b.appliedBy || '' %></td>
 <td class="mod-nowrap"><span class="mod-ban-seen <%= b.seen ? 'mod-ban-seen-yes' : 'mod-ban-seen-no' %>"><%= b.seen ? 'Yes' : 'No' %></span></td>
-<td><% if (!b.expired) { %><button type="button" class="lift-ban" data-id="<%= b._id %>">Lift</button><% } else { %><span class="mod-unit">Lifted</span><% } %></td>
+<td><% if (!b.expired) { %><button type="button" class="lift-ban" data-id="<%= b._id %>">Lift</button><% } else { %><span class="mod-unit"><%= b.lifted ? 'Lifted' : 'Expired' %></span><% } %></td>
 </tr>
 <% }) %>
 </table>

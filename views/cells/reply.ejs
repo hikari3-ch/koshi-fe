@@ -3,13 +3,15 @@ var archivePrefix = locals.isArchive ? 'archive/' : '';
 var href = '/' + boardUri + '/' + archivePrefix + 'thread/' + thread.threadId;
 var threadHref = modView ? '/mod/thread/' + boardUri + '/' + thread.threadId : href;
 var controls = modView || locals.modControls;
+// Latest and the IP page list OPs with this template too.
+var isOp = Number(reply.postId) === Number(thread.threadId);
 %>
 <div class="post-container reply-container" id="pc<%= reply.postId %>">
 <div class="side-arrows" id="sa<%= reply.postId %>"><% if (!modView) { %>&gt;&gt;<% } %></div>
 <div class="post reply<%= controls && reply.isTor ? ' mod-tor-post' : '' %>" id="p<%= reply.postId %>" data-post-id="<%= reply.postId %>" data-thread-id="<%= thread.threadId %>" data-board="<%= boardUri %>"<% if (controls && reply.isTor) { %> data-tor="1" data-tor-kind="<%= reply.torKind || 'exit' %>"<% } %>>
 <div class="post-info" id="pi<%= reply.postId %>">
   <div class="post-header-bar">
-    <% if (!locals.isSearchResult) { %><input type="checkbox" class="<%= modView ? 'mod-select' : 'post-checkbox' %>" <% if (modView) { %>value="<%= boardUri %>-<%= thread.threadId %>-<%= reply.postId %>"<% } else { %>name="posts" form="delete-form" value="<%= reply.postId %>-false"<% } %>><% } %>
+    <% if (!locals.isSearchResult) { %><input type="checkbox" class="<%= modView ? 'mod-select' : 'post-checkbox' %>" <% if (modView) { %>value="<%= boardUri %>-<%= thread.threadId %><%= isOp ? '' : '-' + reply.postId %>"<% } else { %>name="posts" form="delete-form" value="<%= reply.postId %>-false"<% } %>><% } %>
     <span class="post-header-left">
       <span class="name-block">
         <% const cap = locals.capcodeFor(reply.signedRole); %>
@@ -20,6 +22,7 @@ var controls = modView || locals.modControls;
         <% } %>
       </span>
       <%- include('../partials/post-flag', { flag: reply.flag, flagName: reply.flagName }).trim() %>
+      <% if (controls) { %><%- include('/mod/partials/staff-info', { post: reply, showIp }) %><% } %>
     </span>
     <span class="post-header-right">
       <%- include('../partials/time', { date: reply.creation }) %> 
@@ -30,8 +33,7 @@ var controls = modView || locals.modControls;
   </div>
   <% if (controls) { %>
   <div class="mod-post-meta">
-    <span class="mod-post-links"><%- include('/mod/partials/post-links', { boardUri, thread, postId: reply.postId, isThread: false, post: reply, showIp, globalStaff }) %></span>
-    <%- include('/mod/partials/staff-info', { post: reply, showIp }) %>
+    <span class="mod-post-links"><%- include('/mod/partials/post-links', { boardUri, thread, postId: reply.postId, isThread: isOp, post: reply, showIp, globalStaff }) %></span>
   </div>
   <% } %>
   <div class="backlinks"></div>

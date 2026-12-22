@@ -1,5 +1,6 @@
 <% if (threads && threads.length > 0) { %>
   <% threads.forEach((thread, index) => { %>
+    <% const threadModControls = Boolean(locals.staffOverboard ? thread.modControls : locals.modControls) %>
     <% const linkBoardUri = isOverboard ? thread.boardUri : boardUri %>
     <article class="thread" id="<%= thread.threadId %>" data-board="<%= thread.boardUri %>">
       <% if (boardUri === 'all') { %>
@@ -18,6 +19,7 @@
         threadIndex: index,
         totalThreads: threads.length,
         threads: threads,
+        modControls: threadModControls,
         deferAutoplay: true
       }) %>
       <div class="replies">
@@ -34,6 +36,7 @@
               boardUri: isOverboard ? thread.boardUri : boardUri,
               replyNumber: startingReplyNumber + index,
               isArchive: thread.isArchived || false,
+              modControls: threadModControls,
               deferAutoplay: true
             }) %>
           <% }) %>

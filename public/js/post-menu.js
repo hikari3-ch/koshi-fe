@@ -116,12 +116,15 @@ function getPostContext(dropdown) {
       replyElement.dataset.board ||
       replyElement.querySelector('.name')?.dataset?.board ||
       parentThread?.querySelector('.name')?.dataset?.board ||
-      window.location.pathname.split('/')[1];
+      (window.sitePath?.() || window.location.pathname).split('/')[1];
+    const postId = Number(replyElement.dataset.postId);
     return {
       boardUri,
       threadId,
-      postId: Number(replyElement.dataset.postId),
-      isThread: false,
+      postId,
+      // Latest and the IP page draw OPs as replies. Their pin and lock state is unknown there.
+      isThread: postId === threadId,
+      isListing: Boolean(replyElement.closest('.latest-entry')),
       isTor: replyElement.dataset.tor === '1',
       postEl: replyElement,
       hasFiles: !!replyElement.querySelector('.file-info, .op-upload-cell'),
@@ -132,7 +135,7 @@ function getPostContext(dropdown) {
     const boardUri =
       threadElement.dataset.board ||
       threadElement.querySelector('.name')?.dataset?.board ||
-      window.location.pathname.split('/')[1];
+      (window.sitePath?.() || window.location.pathname).split('/')[1];
     return {
       boardUri,
       threadId: Number(threadElement.dataset.postId),
@@ -161,6 +164,74 @@ function createMenuButton(label, action, mod) {
   return btn;
 }
 
+// Grouped items stay direct children of the menu; the group heading only shows or hides them.
+function appendMenuGroup(menu, label, group, items) {
+  if (!items.length) return;
+  const heading = document.createElement('a');
+  heading.href = 'javascript:;';
+  heading.className = 'dropdown-item mod-menu-item mod-menu-group';
+  heading.dataset.menuGroup = group;
+  heading.textContent = `${label} ▸`;
+  menu.appendChild(heading);
+  for (const [itemLabel, action] of items) {
+    const item = createMenuButton(itemLabel, action, true);
+    item.className += ' mod-menu-sub';
+    item.dataset.group = group;
+    item.hidden = true;
+    menu.appendChild(item);
+  }
+}
+
+function toggleMenuGroup(menu, group) {
+  menu.querySelectorAll('[data-menu-group]').forEach((heading) => {
+    const open = heading.dataset.menuGroup === group && !heading.classList.contains('open');
+    heading.classList.toggle('open', open);
+    heading.textContent = `${heading.textContent.slice(0, -1)}${open ? '▾' : '▸'}`;
+    menu.querySelectorAll(`[data-group="${heading.dataset.menuGroup}"]`).forEach((item) => {
+      item.hidden = !open;
+    });
+  });
+}
+
+function appendModItems(menu, ctx) {
+  if (!ctx.isTor) {
+    menu.appendChild(createMenuButton('Ban…', 'ban', true));
+    menu.appendChild(createMenuButton('Warn…', 'warn', true));
+  }
+  menu.appendChild(createMenuButton('Quarantine', 'quarantine', true));
+  menu.appendChild(createMenuButton('Edit…', 'edit', true));
+
+  if (ctx.hasFiles) {
+    const files = [
+      ['Spoil files', 'spoil'],
+      ['Mark files NSFW', 'spoil-nsfw']
+    ];
+    if (ctx.hasSpoiledFiles) files.push(['Unspoil files', 'unspoil']);
+    files.push(['Unlink files', 'unlink']);
+    appendMenuGroup(menu, 'Files', 'files', files);
+  }
+
+  if (ctx.isThread && !ctx.isListing) {
+    const thread = [
+      [ctx.locked ? 'Unlock' : 'Lock', 'toggle-lock'],
+      [ctx.pinned ? 'Unpin' : 'Pin', 'toggle-pin'],
+      [ctx.autoSage ? 'Allow bumping' : 'Stop bumping (autosage)', 'toggle-autosage'],
+      [ctx.cyclic ? 'Stop cycling' : 'Make cyclic', 'toggle-cyclic'],
+      ['Merge into…', 'merge'],
+      ['Archive', 'archive']
+    ];
+    if (window.modIsGlobalMod) thread.push(['Transfer to board…', 'transfer']);
+    appendMenuGroup(menu, 'Thread', 'thread', thread);
+  }
+
+  if (window.modShowIp && !ctx.isTor) {
+    appendMenuGroup(menu, 'Delete all by this IP', 'ip', [
+      ['In this thread', 'ip-delete-thread'],
+      [`On all of /${ctx.boardUri}/`, 'ip-delete-board']
+    ]);
+  }
+}
+
 function buildPostMenu(ctx) {
   const menu = document.createElement('div');
   menu.className = 'dropdown-menu';
@@ -169,29 +240,7 @@ function buildPostMenu(ctx) {
   menu.appendChild(createMenuButton('Delete', 'delete', false));
   menu.appendChild(createMenuButton('Hide', 'hide', false));
 
-  if (window.modUser) {
-    if (ctx.hasFiles) {
-      menu.appendChild(createMenuButton('Spoil Files', 'spoil', true));
-      menu.appendChild(createMenuButton('Mark Files NSFW', 'spoil-nsfw', true));
-      if (ctx.hasSpoiledFiles) menu.appendChild(createMenuButton('Unspoil Files', 'unspoil', true));
-    }
-    menu.appendChild(createMenuButton('Delete Post and Media', 'delete-media', true));
-    menu.appendChild(createMenuButton('Quarantine Post', 'quarantine', true));
-    if (ctx.hasFiles) menu.appendChild(createMenuButton('Unlink Files', 'unlink', true));
-    if (window.modShowIp && !ctx.isTor) menu.appendChild(createMenuButton('Delete by IP/bypass', 'ip-delete', true));
-    if (!ctx.isTor) menu.appendChild(createMenuButton('Ban', 'ban', true));
-    if (!ctx.isTor) menu.appendChild(createMenuButton('Warn', 'warn', true));
-    menu.appendChild(createMenuButton('Edit', 'edit', true));
-    if (ctx.isThread) {
-      if (window.modIsGlobalMod) menu.appendChild(createMenuButton('Transfer Thread', 'transfer', true));
-      menu.appendChild(createMenuButton('Toggle Lock', 'toggle-lock', true));
-      menu.appendChild(createMenuButton('Toggle Autosage', 'toggle-autosage', true));
-      menu.appendChild(createMenuButton('Toggle Pin', 'toggle-pin', true));
-      menu.appendChild(createMenuButton('Toggle Cyclic', 'toggle-cyclic', true));
-      menu.appendChild(createMenuButton('Merge', 'merge', true));
-      menu.appendChild(createMenuButton('Archive Thread', 'archive', true));
-    }
-  }
+  if (window.modUser) appendModItems(menu, ctx);
 
   return menu;
 }
@@ -215,6 +264,12 @@ function openPostMenu(toggle, e) {
   shownMenuDropdown = dropdown;
   menu.addEventListener('click', (ev) => {
     ev.stopPropagation();
+    const heading = ev.target.closest('[data-menu-group]');
+    if (heading) {
+      toggleMenuGroup(menu, heading.dataset.menuGroup);
+      positionMenu(menu, toggle);
+      return;
+    }
     const modBtn = ev.target.closest('[data-mod-action]');
     const userBtn = ev.target.closest('[data-action]');
     if (modBtn) {
@@ -298,7 +353,10 @@ function removeReplyFromDom(replyElement) {
 }
 
 function removePostFromDom(ctx) {
-  if (ctx.isThread) {
+  const listed = ctx.postEl?.closest('.latest-entry');
+  if (listed) {
+    listed.remove();
+  } else if (ctx.isThread) {
     const threadContainer =
       ctx.postEl?.closest('article.thread, .thread') ||
       document.querySelector(
@@ -314,32 +372,28 @@ function removePostFromDom(ctx) {
   }
 }
 
-window.modStaffDeletePost = async function (postId, isThread, boardUri, threadId, postEl) {
-  if (!confirm('Delete this post?')) return;
-  const selections = isThread ? [`${boardUri}-${threadId}`] : [`${boardUri}-${threadId}-${postId}`];
+async function staffDelete(ctx, skipConfirm) {
+  if (!skipConfirm && !confirm(ctx.isThread ? 'Delete this whole thread?' : 'Delete this post?')) return;
   try {
-    await modPost('/mod/api/content', { action: 'delete', selections });
-    if (isThread) {
-      const threadContainer =
-        postEl?.closest('article.thread') ||
-        document.querySelector(`article.thread[id="${postId}"][data-board="${boardUri}"]`);
-      if (threadContainer) {
-        const nextElement = threadContainer.nextElementSibling;
-        if (nextElement?.tagName?.toLowerCase() === 'hr') nextElement.remove();
-        threadContainer.remove();
-      }
-    } else {
-      removeReplyFromDom(
-        postEl ||
-          document.querySelector(
-            `.reply[data-post-id="${postId}"][data-board="${boardUri}"][data-thread-id="${threadId}"]`
-          )
-      );
-    }
+    await runContentAction(ctx, 'delete');
+    removePostFromDom(ctx);
   } catch (err) {
     alert(err.message);
   }
-};
+}
+
+window.modStaffDeletePost = (postId, isThread, boardUri, threadId, postEl) =>
+  staffDelete({ postId, isThread, boardUri, threadId, postEl: postEl || document.querySelector(postSelector(boardUri, threadId, postId)) });
+
+document.addEventListener('click', async (e) => {
+  const link = e.target instanceof Element && e.target.closest('[data-mod-quick]');
+  if (!link) return;
+  e.preventDefault();
+  const ctx = getPostContext(link);
+  if (!ctx) return;
+  if (link.dataset.modQuick === 'delete') await staffDelete(ctx, e.shiftKey);
+  else await handleModAction(link.dataset.modQuick, link, e.shiftKey);
+});
 
 let banModalContext = null;
 let warnModalContext = null;
@@ -580,7 +634,7 @@ async function unlinkAllFiles(ctx) {
   }
 }
 
-async function handleModAction(action, dropdown) {
+async function handleModAction(action, dropdown, skipConfirm = false) {
   const ctx = getPostContext(dropdown);
   if (!ctx) return;
 
@@ -601,14 +655,9 @@ async function handleModAction(action, dropdown) {
         await runContentAction(ctx, 'unspoil');
         location.reload();
         break;
-      case 'delete-media':
-        if (!confirm('Delete this post and media?')) return;
-        await runContentAction(ctx, 'delete');
-        removePostFromDom(ctx);
-        break;
       case 'quarantine':
       case 'trash':
-        if (!confirm('Quarantine this post?')) return;
+        if (!skipConfirm && !confirm(ctx.isThread ? 'Quarantine this whole thread?' : 'Quarantine this post?')) return;
         await runContentAction(ctx, 'quarantine');
         removePostFromDom(ctx);
         break;
@@ -617,9 +666,11 @@ async function handleModAction(action, dropdown) {
         await unlinkAllFiles(ctx);
         location.reload();
         break;
-      case 'ip-delete': {
-        const threadOnly = confirm('OK = delete by IP on this thread only\nCancel = delete by IP on entire board');
-        if (!confirm('Confirm IP deletion?')) return;
+      case 'ip-delete-thread':
+      case 'ip-delete-board': {
+        const threadOnly = action === 'ip-delete-thread';
+        const where = threadOnly ? `in thread ${ctx.threadId}` : `on the whole /${ctx.boardUri}/ board`;
+        if (!confirm(`Delete every post by this IP ${where}?`)) return;
         await modPost('/mod/api/content', {
           action: 'ip-deletion',
           selections: [selectionKey(ctx)],
@@ -636,6 +687,11 @@ async function handleModAction(action, dropdown) {
         showWarnModal(ctx);
         break;
       case 'edit': {
+        const editLink = ctx.postEl.querySelector('.mod-edit-post');
+        if (editLink && typeof window.openEditPost === 'function') {
+          window.openEditPost(editLink);
+          break;
+        }
         const contentEl = ctx.postEl.querySelector('.reply-content, .thread-content');
         const message = prompt('Edit message', contentEl?.textContent || '');
         if (message == null) return;
@@ -658,7 +714,8 @@ async function handleModAction(action, dropdown) {
           targetBoard: targetBoard.trim()
         });
         if (moved && moved.threadId) {
-          location.href = '/' + moved.boardUri + '/thread/' + moved.threadId;
+          const url = '/' + moved.boardUri + '/thread/' + moved.threadId;
+          location.href = window.toModPath?.(url) || url;
         } else {
           location.reload();
         }
@@ -715,7 +772,8 @@ async function handleModAction(action, dropdown) {
           threadId: ctx.threadId
         });
         if (/\/thread\//.test(window.location.pathname)) {
-          location.href = `/${ctx.boardUri}/`;
+          const url = `/${ctx.boardUri}/`;
+          location.href = window.toModPath?.(url) || url;
         } else {
           removePostFromDom(ctx);
         }
