@@ -70,6 +70,16 @@
         safeStorageSet('disablePostInlining', String(!checked));
         if (!checked && typeof window !== 'undefined') window.postInline?.closeAll();
       }
+    },
+    {
+      id: 'disable-seasonal-effects',
+      storageKey: 'disableSeasonalEffects',
+      label: 'Disable seasonal effects',
+      read: () => safeStorageGet('disableSeasonalEffects') === 'true',
+      write: (checked) => {
+        safeStorageSet('disableSeasonalEffects', String(Boolean(checked)));
+        if (typeof window !== 'undefined') window.koshiSeasonal?.refresh();
+      }
     }
   ];
 

@@ -5694,6 +5694,38 @@ a.post-embed-name:hover {
   }
 }
 
+/* Seasonal Xmas hats on file thumbnails (Dec 24 & 25) */
+body.koshi-xmas-hats .image-container:not(.expanded-cell) > a.media-toggle,
+body.koshi-xmas-hats .catalog-file > a.media-toggle {
+  position: relative;
+  display: inline-block;
+}
+
+body.koshi-xmas-hats .image-container:not(.expanded-cell) > a.media-toggle::before,
+body.koshi-xmas-hats .catalog-file > a.media-toggle::before {
+  content: '';
+  position: absolute;
+  top: -60px;
+  left: -34px;
+  width: 104px;
+  height: 104px;
+  background: url('/img/xmashat.gif') no-repeat center / contain;
+  pointer-events: none;
+  z-index: 2;
+}
+
+body.koshi-xmas-hats .catalog-file > a.media-toggle::before,
+body.koshi-xmas-hats .quote-preview .image-container:not(.expanded-cell) > a.media-toggle::before {
+  top: -46px;
+  left: -26px;
+  width: 80px;
+  height: 80px;
+}
+
+body.koshi-xmas-hats .image-container:has(video:not([style*="display: none"]), audio:not([style*="display: none"]), iframe) > a.media-toggle::before {
+  display: none;
+}
+
 
 
 
