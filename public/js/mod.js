@@ -5,7 +5,12 @@ async function modPost(url, body) {
     body: JSON.stringify(body)
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Request failed');
+  if (!res.ok) {
+    const err = new Error(data.error || 'Request failed');
+    err.status = res.status;
+    err.data = data;
+    throw err;
+  }
   return data;
 }
 
@@ -98,6 +103,15 @@ document.getElementById('reset-password-form')?.addEventListener('submit', async
     const data = await modPost('/mod/api/reset-password', Object.fromEntries(fd));
     location.href = data.redirect || '/mod/login?reset=1';
   } catch (err) {
+    if (err.data?.totpRequired) {
+      const row = document.getElementById('reset-totp-row');
+      const input = document.getElementById('reset-totp-code');
+      if (row) row.hidden = false;
+      if (input) {
+        input.required = true;
+        input.focus();
+      }
+    }
     alert(err.message);
   }
 });
