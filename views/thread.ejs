@@ -1,7 +1,7 @@
 <% boardFooter = true; %>
 <% title = '/' + boardUri + '/ - ' + (thread.subject || titleText(thread.message)); %>
 <% styles = ['/css/tegaki.css', 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/monokai-sublime.min.css']; %>
-<noscript><style>.post-form-collapsible { display: block !important; } .post-form-toggle-wrap { display: none; }</style></noscript>
+<noscript><style>.js-only { display: none !important; } .post-form-collapsible { display: block !important; } .post-form-toggle-wrap { display: none; }</style></noscript>
 <%- include('partials/banner') %>
 <hr class="above-post-form">
 <% if (modView) { %>
@@ -20,14 +20,13 @@
     <form action="/<%= boardUri %>/thread/<%= thread.threadId %>/reply" class="reply-form" id="reply-form" method="POST" enctype="multipart/form-data" data-max-files="<%= maxUploadFiles %>">
       <%- include('partials/post-form') %>
     </form>
-    <noscript><a href="/styling">Styling</a></noscript>
   </div>
   <% } %>
 <% } %>
 <%- include('partials/announcement') %>
 <% if (boardMessage) { %>
 <hr>
-<div style="text-align: center"><%- boardMessage %></div>
+<div style="text-align: center"><%= boardMessage %></div>
 <% } %>
 <hr>
 <% if (!modView) { %>[<a href="#" id="gallery-btn">Gallery</a>] <% } %>[<a href="/<%= boardUri %>/">Return</a>] [<a href="/<%= boardUri %>/catalog">Catalog</a>] [<a href="#bottom">Bottom</a>]<% if (modUser) { const isModMode = Boolean(modView || locals.modViewEnabled !== false); %> <% if (!modView) { %>[<a href="/mod/thread/<%= boardUri %>/<%= thread.threadId %>">Moderate</a>] <% } %>[<a href="#" class="mod-view-toggle" data-target-mode="<%= isModMode ? 'regular' : 'mod' %>"<% if (modView) { %> data-regular-url="/<%= boardUri %>/thread/<%= thread.threadId %>"<% } %> title="Switch between mod view (IPs &amp; mod options) and regular user view"><%= isModMode ? 'Regular View' : 'Mod View' %></a>]<% } %>
@@ -60,6 +59,7 @@
 </span>
 <form id="delete-form" action="/api/delete-posts" method="POST" style="float: right;margin-top: 10px;margin-right: 10px;">
   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <input type="hidden" name="boardUri" value="<%= boardUri %>">
   Delete post:
   [ <input type="checkbox" id="file-only" name="fileOnly" value="true"> File only ]
   <input type="password" id="delete-password" name="password" style="width: 50px;">

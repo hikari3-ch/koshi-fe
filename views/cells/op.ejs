@@ -66,7 +66,7 @@ var controls = modView || locals.modControls;
   <div class="backlinks"></div>
 </div>
 
-<blockquote class="thread-content" id="m<%= id %>"><%- msg %><% if (thread.warningMessage) { %><%- include('../partials/warning-message', { message: thread.warningMessage }).trim() %><% } else if (thread.banMessage) { %><div class="ban-message"><%- thread.banMessage %></div><% } %></blockquote>
+<blockquote class="thread-content" id="m<%= id %>"><%- msg %><% if (thread.warningMessage) { %><%- include('../partials/warning-message', { message: thread.warningMessage }).trim() %><% } else if (thread.banMessage) { %><div class="ban-message"><%= thread.banMessage %></div><% } %></blockquote>
 <% if (thread.poll) { %>
 <%- include('poll', { poll: thread.poll }) %>
 <% } %>

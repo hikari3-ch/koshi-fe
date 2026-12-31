@@ -114,7 +114,7 @@
     })();
   </script>
 
-  <script type="application/json" id="search-highlight-terms"><%- JSON.stringify(highlight || { terms: [] }) %></script>
+  <script type="application/json" id="search-highlight-terms"><%- JSON.stringify(highlight || { terms: [] }).replace(/</g, '\\u003c') %></script>
 
   <% if (hasActiveSearch) { %>
   <div class="search-header">
