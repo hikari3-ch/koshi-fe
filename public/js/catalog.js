@@ -127,15 +127,7 @@ document.addEventListener('DOMContentLoaded', function () {
     doc.body.querySelectorAll('img, video, audio, iframe, script, style').forEach((el) => el.remove());
     doc.body.querySelectorAll('*').forEach((el) => {
       Array.from(el.attributes).forEach((attr) => {
-        const name = attr.name.toLowerCase();
-        if (name.startsWith('on')) {
-          el.removeAttribute(attr.name);
-        } else if (name === 'href' || name === 'src' || name === 'xlink:href' || name === 'action' || name === 'formaction') {
-          const val = String(attr.value || '').replace(/[\u0000-\u001f\s]+/g, '').toLowerCase();
-          if (/^(?:javascript|vbscript|data):/.test(val)) {
-            el.removeAttribute(attr.name);
-          }
-        }
+        if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
       });
     });
     return doc.body.textContent.trim() ? doc.body.innerHTML : '';

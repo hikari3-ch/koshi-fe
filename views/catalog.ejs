@@ -1,12 +1,11 @@
 <% boardFooter = true; %>
 <% title = '/' + boardUri + '/ - Catalog'; %>
-<% const _escAttr = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); %>
-<% head = '<link rel="alternate" type="application/rss+xml" title="' + _escAttr(siteName) + ' | ' + _escAttr(boardName) + '" href="/' + encodeURIComponent(boardUri) + '/rss.xml" />'; %>
+<% head = '<link rel="alternate" type="application/rss+xml" title="' + siteName + ' | ' + boardName + '" href="/' + boardUri + '/rss.xml" />'; %>
 <%- include('partials/banner') %>
 <%- include('partials/announcement') %>
 <% if (boardMessage) { %>
 <hr>
-<div style="text-align: center"><%= boardMessage %></div>
+<div style="text-align: center"><%- boardMessage %></div>
 <% } %>
 <div class="catalog-controls">
   <span class="catalog-search">

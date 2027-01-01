@@ -17,9 +17,7 @@ document.addEventListener('DOMContentLoaded', function () {
       } catch {
         storedPasswords = {};
       }
-      const boardUri =
-        deleteForm.querySelector('input[name="boardUri"]')?.value ||
-        (window.sitePath?.() || window.location.pathname).split('/')[1];
+      const boardUri = (window.sitePath?.() || window.location.pathname).split('/')[1];
 
       let missingPasswords = [];
       let postPasswords = {};
@@ -85,16 +83,11 @@ document.addEventListener('DOMContentLoaded', function () {
       }
 
       if (missingPasswords.length > 0) {
-        const typedPassword = deleteForm.querySelector('input[name="password"]')?.value?.trim() || '';
-        const password = typedPassword || prompt(`Enter password for post(s): ${missingPasswords.join(', ')}`);
+        const password = prompt(`Enter password for post(s): ${missingPasswords.join(', ')}`);
         if (!password) return;
 
         const formData = new FormData(deleteForm);
-        formData.set('password', password);
-        Object.entries(postPasswords).forEach(([id, pw]) => {
-          formData.set(`password_${id}`, pw);
-        });
-        if (boardUri) formData.set('boardUri', boardUri);
+        formData.append('password', password);
         if (liveCsrf) formData.set('_csrf', liveCsrf);
 
         const formAction = deleteForm.getAttribute('action');
@@ -131,14 +124,6 @@ document.addEventListener('DOMContentLoaded', function () {
           csrfInput.name = '_csrf';
           csrfInput.value = liveCsrf;
           newForm.appendChild(csrfInput);
-        }
-
-        if (boardUri) {
-          const boardInput = document.createElement('input');
-          boardInput.type = 'hidden';
-          boardInput.name = 'boardUri';
-          boardInput.value = boardUri;
-          newForm.appendChild(boardInput);
         }
 
         const fileOnlyCheckbox = deleteForm.querySelector('input[name="fileOnly"]');

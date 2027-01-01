@@ -44,7 +44,6 @@
 <% if (locals.isTor && locals.torPostingAllowed === false) { %>
 <div class="tor-notice-banner">Posting via Tor is currently disabled on /<%= boardUri %>/.</div>
 <% } %>
-<input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
 <table id="postformTable<%= sfx %>" class="postform-table">
     <tbody>
         <% if (!locals.forceAnonymity || locals.modUser) { %>
@@ -109,10 +108,10 @@
                 <div class="js-only comment-block-extra">
                     <% if (pollsOk) { %>
                     <div id="poll-details<%= sfx %>" class="poll-details" style="display: <%= textBoard ? 'block' : 'none' %>; padding: 10px;">
-                        <input type="text" autocomplete="off" name="poll_question" maxlength="255" placeholder="Poll question" style="width: 98%; margin-bottom: 5px;" />
+                        <input type="text" autocomplete="off" name="poll_question" placeholder="Poll question" style="width: 98%; margin-bottom: 5px;" />
                         <div id="poll-options<%= sfx %>" data-max-options="<%= locals.maxPollOptions || 10 %>">
-                            <input type="text" autocomplete="off" name="poll_options[]" maxlength="255" placeholder="Option 1" style="width: 90%; margin-bottom: 5px;" />
-                            <input type="text" autocomplete="off" name="poll_options[]" maxlength="255" placeholder="Option 2" style="width: 90%; margin-bottom: 5px;" />
+                            <input type="text" autocomplete="off" name="poll_options[]" placeholder="Option 1" style="width: 90%; margin-bottom: 5px;" />
+                            <input type="text" autocomplete="off" name="poll_options[]" placeholder="Option 2" style="width: 90%; margin-bottom: 5px;" />
                         </div>
                         <button type="button" id="add-option<%= sfx %>" style="margin-bottom: 5px;">+ Add Option</button>
                         <div style="margin-top: 5px;">
@@ -157,12 +156,12 @@
             <td class="post-block"><label id="file-row-label<%= sfx %>" for="standard-image<%= sfx %>">File</label></td>
             <td class="postform-input-cell">
                 <div id="file-mode-content<%= sfx %>">
-                    <div id="drop-zone<%= sfx %>" class="drop-zone js-only">
+                    <div id="drop-zone<%= sfx %>" class="drop-zone">
                         Drag files here to upload or <br />click here to select them, or paste an image
-                        <input type="file" id="image<%= sfx %>" name="image" accept="image/*,video/*,audio/mpeg,audio/ogg,.jxl,.avif,.mp3,.ogg" style="display: none;" />
+                        <input type="file" id="image<%= sfx %>" name="image" accept="image/*,video/*,.jxl,.avif" style="display: none;" />
                     </div>
                     <div id="standard-file-input<%= sfx %>">
-                        <input type="file" id="standard-image<%= sfx %>" name="image" accept="image/*,video/*,audio/mpeg,audio/ogg,.jxl,.avif,.mp3,.ogg" />
+                        <input type="file" id="standard-image<%= sfx %>" name="image" accept="image/*,video/*,.jxl,.avif" />
                     </div>
                     <div id="preview-container<%= sfx %>" class="preview-container" style="margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap;"></div>
                 </div>
@@ -191,7 +190,7 @@
                 <ul style="margin-left: 0; margin-top: 0; margin-bottom: 0;">
                     <li>Please read the <a href="/rules">Rules</a> and <a href="/faq">FAQ</a> before posting.</li>
                     <% if (!textBoard) { %>
-                    <li>Supported file types are: AVIF, GIF, JPG, JXL, MP3, MP4, OGG, PNG, WEBM, WEBP.</li>
+                    <li>Supported file types are: GIF, JPG, OGG, MP3, MP4, PNG, SWF, WEBM, WEBP.</li>
                     <% } %>
                     <li>Supported embeds are: YouTube, Nicovideo, Twitter/X, Bluesky, BiliBili, Vocaroo.</li>
                     <% if (!textBoard) { %>
@@ -207,7 +206,7 @@
 
 <script>
     (function() {
-        const sfx = <%- JSON.stringify(sfx).replace(/</g, '\\u003c') %>;
+        const sfx = <%- JSON.stringify(sfx) %>;
         const dropdown = document.getElementById('post-options' + sfx);
         if (dropdown) {
             const label = dropdown.querySelector('.post-options-label');
@@ -269,7 +268,7 @@
 <% if (!textBoard && (youtubeOk || pollsOk || tegakiOk)) { %>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        const sfx = <%- JSON.stringify(sfx).replace(/</g, '\\u003c') %>;
+        const sfx = <%- JSON.stringify(sfx) %>;
         const root = document.getElementById('postformTable' + sfx) || document;
         const modeButtons = root.querySelectorAll('.mode-select-btn');
         const pollDetails = document.getElementById('poll-details' + sfx);

@@ -62,32 +62,3 @@ window.fetch = function csrfFetch(input, init) {
     return window.nativeFetch(input, retry);
   });
 };
-
-window.syncCsrfInputs = function syncCsrfInputs(root) {
-  const token = window.getCsrfToken();
-  if (!token) return;
-  const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
-  scope.querySelectorAll('input[name="_csrf"]').forEach((el) => {
-    el.value = token;
-  });
-};
-
-document.addEventListener('DOMContentLoaded', () => {
-  window.syncCsrfInputs(document);
-});
-
-document.addEventListener(
-  'submit',
-  (event) => {
-    if (event.target instanceof HTMLFormElement) {
-      window.syncCsrfInputs(event.target);
-    }
-  },
-  true
-);
-
-document.addEventListener('reset', (event) => {
-  if (event.target instanceof HTMLFormElement) {
-    setTimeout(() => window.syncCsrfInputs(event.target), 0);
-  }
-});

@@ -12,7 +12,6 @@
     id="quick-reply-form"
     data-max-files="<%= maxUploadFiles || 3 %>"
   >
-    <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>">
     <% if (locals.isTor && locals.torPostingAllowed === false) { %>
     <div class="tor-notice-banner">Posting via Tor is disabled on this board.</div>
     <% } %>

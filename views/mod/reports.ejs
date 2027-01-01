@@ -2,9 +2,8 @@
 <%- include('partials/board-nav') %>
 <p><a href="/mod/reports/closed<%= boardUri ? '?board=' + boardUri : '' %>">Closed</a></p>
 <form id="mod-close-reports">
-<div class="mod-table-wrap">
 <table class="mod-table">
-<tr><th></th><th>Board</th><th>Thread</th><th>Post</th><th>Reasons</th><th>N</th><th>Preview</th></tr>
+<tr><th></th><th>Board</th><th>Thread</th><th>Post</th><th>Reasons</th><th>N</th></tr>
 <% reports.forEach(r => { %>
 <tr class="<%= r.isTor ? 'mod-tor-row' : '' %>">
 <td><input type="checkbox" name="reportIds" value="<%= r._ids.join(',') %>" data-ids="<%= r._ids.join(',') %>" class="report-select" data-key="<%= r.boardUri %>-<%= r.threadId %><%= r.postId ? '-' + r.postId : '' %>"<% if (r.isTor) { %> data-tor="1"<% } %>></td>
@@ -13,24 +12,9 @@
 <td><a class="quoteLink" href="/mod/thread/<%= r.boardUri %>/<%= r.threadId %>#<%= r.postId || r.threadId %>"><%= r.postId || 'op' %></a></td>
 <td><%= r.reasons.join('; ') %></td>
 <td><%= r.total %></td>
-<td class="mod-report-preview">
-<% if (r.preview) { %>
-  <div class="mod-report-preview-wrap">
-    <% if (r.preview.thumb) { %><img src="<%= r.preview.thumb %>" alt="" class="mod-report-thumb" loading="lazy" decoding="async"><% } %>
-    <div class="mod-report-preview-text">
-      <% if (r.preview.subject) { %><div class="mod-report-subject"><strong><%= locals.unescapeHtml ? locals.unescapeHtml(r.preview.subject) : r.preview.subject %></strong></div><% } %>
-      <div class="mod-report-meta"><%= r.preview.name || 'Anonymous' %><% if (r.preview.ipDisplay) { %> <span class="mod-unit">(<%= r.preview.ipDisplay %>)</span><% } %></div>
-      <% if (r.preview.message) { %><div class="mod-report-snippet"><%= locals.unescapeHtml ? locals.unescapeHtml(r.preview.message) : r.preview.message %></div><% } else if (r.preview.fileName) { %><div class="mod-report-snippet mod-unit">[file: <%= r.preview.fileName %>]</div><% } %>
-    </div>
-  </div>
-<% } else { %>
-  <span class="mod-unit">(post unavailable)</span>
-<% } %>
-</td>
 </tr>
 <% }) %>
 </table>
-</div>
 <p>
 <select name="banTarget"><option value="0">No ban</option><option value="1">Ban</option></select>
 <input name="banDuration" value="5y" size="6" title="Ban length: a number and a unit, e.g. 30s, 10m, 6h, 3d, 2w, 5y (blank is the default)">

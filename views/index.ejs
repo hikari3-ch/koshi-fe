@@ -13,16 +13,9 @@ const topNews = newsList[0] || null;
 
 const boardMetaMap = {};
 (locals.boards || []).forEach((b) => { if (b && b.boardUri) boardMetaMap[b.boardUri] = b; });
-const rawDirectoryBoards = (Array.isArray(locals.publicBoards) && locals.publicBoards.length)
-  ? locals.publicBoards
-  : ((Array.isArray(locals.allBoards) && locals.allBoards.length)
-    ? locals.allBoards
-    : (Array.isArray(locals.boards) ? locals.boards : []));
-const directoryBoards = rawDirectoryBoards.filter((b) => {
-  if (!b || !b.boardUri) return false;
-  const settings = Array.isArray(b.settings) ? b.settings : [];
-  return !settings.includes('unindex');
-});
+const directoryBoards = (Array.isArray(locals.allBoards) && locals.allBoards.length)
+  ? locals.allBoards
+  : (Array.isArray(locals.boards) ? locals.boards : []);
 
 const featured = [];
 const featuredKeys = new Set();
@@ -149,7 +142,7 @@ if (!featured.length) {
             <img src="<%= thread.thumb %>" alt="" class="featured-thumb" loading="lazy" decoding="async">
             <% } %>
             <span class="featured-info">
-              <span class="featured-title"><%= unescapeHtml ? unescapeHtml(thread.title) : thread.title %></span>
+              <span class="featured-title"><%- unescapeHtml ? unescapeHtml(thread.title) : thread.title %></span>
               <% if (thread.teaser) { %><span class="featured-teaser"><%- thread.teaser %></span><% } %>
               <span class="featured-board">/<%= thread.boardUri %>/ - <%= thread.boardName %></span>
             </span>

@@ -5,7 +5,7 @@
   </div>
   <% if (boardUri) { %>
   <div class="board-title">/<%= boardUri %>/ - <%= boardName %></div>
-  <% if (boardDescription) { %><div class="board-description"><%= boardDescription %></div><% } %>
+  <% if (boardDescription) { %><div class="board-description"><%- boardDescription %></div><% } %>
   <% } else { %>
   <div class="board-title"><%= title %></div>
   <% } %>

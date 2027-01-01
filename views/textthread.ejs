@@ -2,7 +2,6 @@
 <% bodyClass = 'textboard'; %>
 <% title = '/' + boardUri + '/ - ' + (thread.subject || titleText(thread.message)); %>
 <% styles = ['/css/textboard.css', '/css/tegaki.css', 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/monokai-sublime.min.css']; %>
-<noscript><style>.js-only { display: none !important; } .post-form-collapsible { display: block !important; } .post-form-toggle-wrap { display: none; }</style></noscript>
 <% if (modView) { %>
         <%- include('/mod/partials/thread-toolbar', { user, roleLabel, boardUri, thread }) %>
         <% } %>
@@ -16,7 +15,7 @@
         <% if (boardMessage) { %>
         <hr>
         <div style="text-align: center">
-        <%= boardMessage %>
+        <%- boardMessage %>
         </div>
         <% } %>
         <hr>
@@ -63,6 +62,9 @@
               
               <%- include('partials/post-form', { textBoard: true, isThread: true }) %>
             </form>
+            <noscript>
+              <a href="/styling">Styling</a>
+            </noscript>
           </div>
           <% } %>
           <span>
@@ -72,7 +74,6 @@
             </span>
             <form id="delete-form" action="/api/delete-posts" method="POST" style="float: right;margin-bottom: 10px;margin-right: 10px;">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-              <input type="hidden" name="boardUri" value="<%= boardUri %>">
               Delete post: 
               <input type="password" id="delete-password" name="password" style="width: 50px;">
               <button type="submit">Delete</button>

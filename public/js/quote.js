@@ -142,8 +142,8 @@ const tooltips = {
           };
         })
         .filter((file) => file.path),
-      banMessage: (own('.ban-message')?.textContent ?? own('.ban-message')?.innerHTML)?.trim(),
-      warningMessage: (own('.warning-message')?.textContent ?? own('.warning-message')?.innerHTML)?.trim(),
+      banMessage: own('.ban-message')?.innerHTML,
+      warningMessage: own('.warning-message')?.innerHTML,
       poll: own('.poll')?.outerHTML
     };
   },
