@@ -2,15 +2,16 @@
 <% bodyClass = 'textboard'; %>
 <% title = '/' + boardUri + '/ - ' + boardName; %>
 <% styles = ['/css/textboard.css', '/css/tegaki.css', 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/monokai-sublime.min.css']; %>
-<% head = '<link rel="alternate" type="application/rss+xml" title="' + siteName + ' | ' + boardName + '" href="/' + boardUri + '/rss.xml" />'; %>
-<noscript><style>.js-only { display: block !important; }</style></noscript>
+<% const _escAttr = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); %>
+<% head = '<link rel="alternate" type="application/rss+xml" title="' + _escAttr(siteName) + ' | ' + _escAttr(boardName) + '" href="/' + encodeURIComponent(boardUri) + '/rss.xml" />'; %>
+<noscript><style>.js-only { display: none !important; } .post-form-collapsible { display: block !important; } .post-form-toggle-wrap { display: none; }</style></noscript>
       <% if (modView) { %>
       <%- include('/mod/partials/board-toolbar', { user, roleLabel, boardUri }) %>
       <% } %>
       <div class="outerbox top">
         <div class="innerbox">
-          <h1>/<%= boardUri %>/ - <%- boardName %></h1>
-          <h2><%- boardDescription %></h2>
+          <h1>/<%= boardUri %>/ - <%= boardName %></h1>
+          <h2><%= boardDescription %></h2>
         </div>
       </div>
         <% if (topThreads && topThreads.length > 0) { %>
@@ -29,7 +30,7 @@
       <% if (boardMessage) { %>
       <hr>
       <div style="text-align: center">
-            <%- boardMessage %>
+            <%= boardMessage %>
       </div>
       <% } %>
       <div id="thread-container">
@@ -77,12 +78,10 @@
           <form id="post-form" data-requires-file="false" action="/<%= boardUri %>/thread" style="margin-top: 10px; width: 400px" method="POST" enctype="multipart/form-data">
             <%- include('partials/post-form-text') %>
           </form>
-          <noscript>
-            <a href="/styling">Styling</a>
-          </noscript>
         </div>
           <form id="delete-form" action="/api/delete-posts" method="POST" style="float: right;margin-bottom: 10px;margin-right: 10px;">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <input type="hidden" name="boardUri" value="<%= boardUri %>">
             Delete post: 
             <input type="password" id="delete-password" name="password" style="width: 50px;">
           <button type="submit">Delete</button>
