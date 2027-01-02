@@ -4,7 +4,7 @@
 <% styles = ['/css/textboard.css', '/css/tegaki.css', 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/monokai-sublime.min.css']; %>
 <% const _escAttr = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); %>
 <% head = '<link rel="alternate" type="application/rss+xml" title="' + _escAttr(siteName) + ' | ' + _escAttr(boardName) + '" href="/' + encodeURIComponent(boardUri) + '/rss.xml" />'; %>
-<noscript><style>.js-only { display: none !important; } .post-form-collapsible { display: block !important; } .post-form-toggle-wrap { display: none; }</style></noscript>
+<noscript><style>.js-only { display: block !important; }</style></noscript>
       <% if (modView) { %>
       <%- include('/mod/partials/board-toolbar', { user, roleLabel, boardUri }) %>
       <% } %>
@@ -78,6 +78,9 @@
           <form id="post-form" data-requires-file="false" action="/<%= boardUri %>/thread" style="margin-top: 10px; width: 400px" method="POST" enctype="multipart/form-data">
             <%- include('partials/post-form-text') %>
           </form>
+          <noscript>
+            <a href="/styling">Styling</a>
+          </noscript>
         </div>
           <form id="delete-form" action="/api/delete-posts" method="POST" style="float: right;margin-bottom: 10px;margin-right: 10px;">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">

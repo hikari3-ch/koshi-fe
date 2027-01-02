@@ -3,7 +3,7 @@
 <% const _escAttr = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); %>
 <% head = '<link rel="alternate" type="application/rss+xml" title="' + _escAttr(siteName) + ' | ' + _escAttr(boardName) + '" href="/' + encodeURIComponent(boardUri) + '/rss.xml" />'; %>
 <% styles = ['/css/tegaki.css', 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/monokai-sublime.min.css']; %>
-<noscript><style>.js-only { display: none !important; } .post-form-collapsible { display: block !important; } .post-form-toggle-wrap { display: none; }</style></noscript>
+<noscript><style>.js-only { display: block !important; } .post-form-collapsible { display: block !important; } .post-form-toggle-wrap { display: none; }</style></noscript>
 <%- include('partials/banner') %>
 <hr class="above-post-form">
 <% if (modView) { %>
